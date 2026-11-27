@@ -1,0 +1,62 @@
+services:
+  mongodb:
+    image: mongo:8.0
+    container_name: quizverse-mongo
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "127.0.0.1:27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cv-service:
+    build:
+      context: .
+      dockerfile: computer_vision/Dockerfile
+    container_name: quizverse-cv
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - YOLO_CONFIG_DIR=/tmp
+    ports:
+      - "127.0.0.1:8001:8001"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: quizverse-backend
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      cv-service:
+        condition: service_started
+    env_file:
+      - .env
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017
+      - CV_SERVICE_MODE=service
+      - CV_SERVICE_URL=http://cv-service:8001
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: quizverse-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  mongo_data:

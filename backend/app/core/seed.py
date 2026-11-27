@@ -1,0 +1,193 @@
+"""Database seeding utilities for curated seed bank, assessment templates, and initial settings."""
+
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+from typing import Optional
+
+from app.core.database import get_database
+from app.core.logging import get_logger
+from app.security.hashing import hash_password
+from app.services.question_service import import_question_records
+
+logger = get_logger("quizverse.seed")
+
+
+async def ensure_default_system_settings() -> None:
+    db = get_database()
+    existing = await db["system_settings"].find_one({"key": "global"})
+    if not existing:
+        await db["system_settings"].insert_one(
+            {
+                "key": "global",
+                "single_active_session": True,
+                "adaptive_testing_enabled": True,
+                "default_proctoring_enabled": True,
+                "custom_difficulty_levels": ["easy", "medium", "hard", "expert"],
+                "event_dedup_window_seconds": 6,
+                "risk_decay_per_minute": 1,
+                "auto_pause_threshold": 75,
+                "auto_submit_threshold": 90,
+                "risk_weights": {
+                    "tab_switch": 10,
+                    "window_blur": 5,
+                    "fullscreen_exit": 10,
+                    "copy_attempt": 8,
+                    "paste_attempt": 12,
+                    "right_click": 4,
+                    "print_attempt": 15,
+                    "restricted_shortcut": 10,
+                    "face_absent_prolonged": 15,
+                    "multiple_faces": 30,
+                    "device_detected": 35,
+                    "camera_interruption": 15,
+                    "gaze_away_prolonged": 6,
+                    "head_pose_away_prolonged": 6,
+                },
+                "updated_at": datetime.now(timezone.utc),
+            }
+        )
+
+
+async def ensure_default_assessments() -> None:
+    db = get_database()
+    now = datetime.now(timezone.utc)
+    templates = [
+        {
+            "title": "Comprehensive General Knowledge Benchmark",
+            "slug": "gk-comprehensive-benchmark",
+            "description": "Balanced assessment spanning World & Indian GK, Science, History, Technology, Geography, and Current Affairs.",
+            "category": "general_knowledge",
+            "subcategories": ["World General Knowledge", "Indian General Knowledge", "Science", "Technology", "History", "Geography"],
+            "default_difficulty": "mixed",
+            "question_count": 15,
+            "duration_minutes": 20,
+            "adaptive_enabled": False,
+            "difficulty_distribution": {"easy": 30, "medium": 40, "hard": 30},
+            "show_explanations_on_submit": True,
+            "allow_resume": True,
+            "proctoring_policy": {
+                "enabled": True,
+                "webcam_required": False,
+                "desktop_only": False,
+                "fullscreen_required": True,
+                "max_tab_switches": 5,
+                "max_fullscreen_exits": 4,
+                "auto_submit_on_high_risk": False,
+                "high_risk_threshold": 85,
+            },
+            "is_active": True,
+            "is_seed": True,
+            "created_at": now,
+        },
+        {
+            "title": "Adaptive IQ & Cognitive Reasoning Suite",
+            "slug": "adaptive-iq-reasoning-suite",
+            "description": "Adaptive examination calibrating question difficulty in real time across Logical, Numerical, Spatial, and Pattern Reasoning.",
+            "category": "iq_reasoning",
+            "subcategories": ["Logical Reasoning", "Numerical Reasoning", "Pattern Recognition", "Spatial Reasoning", "Sequence Completion", "Analytical Reasoning"],
+            "default_difficulty": "medium",
+            "question_count": 12,
+            "duration_minutes": 20,
+            "adaptive_enabled": True,
+            "difficulty_distribution": {"easy": 25, "medium": 50, "hard": 25},
+            "show_explanations_on_submit": True,
+            "allow_resume": True,
+            "proctoring_policy": {
+                "enabled": True,
+                "webcam_required": True,
+                "desktop_only": False,
+                "fullscreen_required": True,
+                "max_tab_switches": 3,
+                "max_fullscreen_exits": 3,
+                "auto_submit_on_high_risk": False,
+                "high_risk_threshold": 85,
+            },
+            "is_active": True,
+            "is_seed": True,
+            "created_at": now,
+        },
+        {
+            "title": "Computer Science & Technology Mastery",
+            "slug": "cs-tech-mastery",
+            "description": "Technical general knowledge evaluating Computer Science fundamentals, algorithms, networking, and emerging technology.",
+            "category": "general_knowledge",
+            "subcategories": ["Computer Science", "Technology", "Science"],
+            "default_difficulty": "medium",
+            "question_count": 10,
+            "duration_minutes": 15,
+            "adaptive_enabled": False,
+            "difficulty_distribution": {"easy": 30, "medium": 40, "hard": 30},
+            "show_explanations_on_submit": True,
+            "allow_resume": True,
+            "proctoring_policy": {
+                "enabled": True,
+                "webcam_required": False,
+                "desktop_only": False,
+                "fullscreen_required": False,
+                "max_tab_switches": 5,
+                "max_fullscreen_exits": 5,
+                "auto_submit_on_high_risk": False,
+                "high_risk_threshold": 85,
+            },
+            "is_active": True,
+            "is_seed": True,
+            "created_at": now,
+        },
+    ]
+
+    for tpl in templates:
+        await db["assessments"].update_one({"slug": tpl["slug"]}, {"$setOnInsert": tpl}, upsert=True)
+
+
+async def seed_curated_questions_if_empty() -> int:
+    db = get_database()
+    count = await db["questions"].count_documents({})
+    if count > 0:
+        return 0
+    dataset_path = Path(__file__).resolve().parents[3] / "datasets" / "processed" / "gk_iq_seed.json"
+    if not dataset_path.exists():
+        logger.warning("Seed dataset file missing", extra={"extra_data": {"path": str(dataset_path)}})
+        return 0
+    records = json.loads(dataset_path.read_text(encoding="utf-8"))
+    res = await import_question_records(records, source_label="curated_seed_bank", is_seed=True)
+    logger.info("Seeded curated questions", extra={"extra_data": {"imported": res.imported_count}})
+    return res.imported_count
+
+
+async def seed_admin_account_from_env(admin_email: Optional[str] = None, admin_password: Optional[str] = None) -> None:
+    """Create initial admin account only when explicitly invoked with credentials from env/CLI."""
+    email = (admin_email or os.getenv("SEED_ADMIN_EMAIL") or "").strip().lower()
+    password = admin_password or os.getenv("SEED_ADMIN_PASSWORD") or ""
+    if not email or not password:
+        return
+    db = get_database()
+    existing = await db["users"].find_one({"email": email})
+    if existing:
+        return
+    now = datetime.now(timezone.utc)
+    await db["users"].insert_one(
+        {
+            "full_name": "QUIZVERSE Administrator",
+            "email": email,
+            "password_hash": hash_password(password),
+            "role": "admin",
+            "status": "active",
+            "email_verified": True,
+            "verification_token_hash": None,
+            "verification_expires_at": None,
+            "password_reset_token_hash": None,
+            "password_reset_expires_at": None,
+            "failed_login_attempts": 0,
+            "locked_until": None,
+            "bio": "Platform Administrator",
+            "organization": "QUIZVERSE",
+            "preferred_difficulty": "medium",
+            "created_at": now,
+            "updated_at": now,
+            "last_login_at": None,
+            "is_seed": True,
+        }
+    )
+    logger.info("Seeded initial administrator account", extra={"extra_data": {"email": email}})

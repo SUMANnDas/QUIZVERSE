@@ -1,0 +1,4 @@
+statement,category,subcategory,difficulty,question_type,option_a,option_b,option_c,option_d,correct_answer,explanation,tags,time_recommendation_sec,validation_status
+"Which programming language introduced borrow-checking to ensure memory safety without garbage collection?",general_knowledge,Computer Science,medium,single_choice,Go,Rust,Swift,Kotlin,b,"Rust uses compile-time ownership and borrow checking for zero-cost memory safety.","rust,systems",45,verified
+"Which planet in our solar system has the highest surface atmospheric pressure among terrestrial planets?",general_knowledge,Science,medium,single_choice,Mars,Venus,Mercury,Earth,b,"Venus has an ultra-dense CO2 atmosphere about 92 times Earth's sea-level pressure.","astronomy,science",45,verified
+"Complete the sequence: 4, 9, 19, 39, ?",iq_reasoning,Sequence Completion,medium,sequence,,,,,79,"Each step doubles the previous number and adds 1: 39*2 + 1 = 79.","sequence,math",60,verified

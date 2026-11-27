@@ -1,0 +1,1 @@
+"""QUIZVERSE Backend Application Package."""
