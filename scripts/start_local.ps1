@@ -1,4 +1,4 @@
-﻿# QUIZVERSE One-Click Local Startup Script (Windows PowerShell)
+# QUIZVERSE One-Click Local Startup Script (Windows PowerShell 5.1 & 7+ compatible, pure ASCII)
 param(
     [switch]$NoBrowser
 )
@@ -8,21 +8,21 @@ $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
 Write-Host "==================================================" -ForegroundColor Cyan
-Write-Host "   QUIZVERSE — One-Click Assessment Platform      " -ForegroundColor Cyan
+Write-Host "   QUIZVERSE - One-Click Assessment Platform      " -ForegroundColor Cyan
 Write-Host "==================================================" -ForegroundColor Cyan
 
-# 1. Ensure .env exists with CSPRNG secrets if missing
-if (!(Test-Path "$Root\.env")) {
-    Write-Host "[1/5] Generating .env from .env.example..." -ForegroundColor Yellow
-    $pyExe = if (Test-Path "$Root\.venv\Scripts\python.exe") { "$Root\.venv\Scripts\python.exe" } else { "python" }
-    & $pyExe -c "import secrets, pathlib; r=pathlib.Path(r'$Root'); t=(r/'.env.example').read_text(encoding='utf-8'); t=t.replace('CHANGE_ME_TO_A_64_CHAR_CRYPTOGRAPHICALLY_RANDOM_SECRET_KEY', secrets.token_urlsafe(48)).replace('CHANGE_ME_TO_A_DIFFERENT_64_CHAR_RANDOM_REFRESH_SECRET_KEY', secrets.token_urlsafe(48)).replace('CHANGE_ME_TO_A_32_CHAR_CSRF_SECRET', secrets.token_urlsafe(32)).replace('CHANGE_ME_CV_INTERNAL_SHARED_KEY', secrets.token_urlsafe(32)); (r/'.env').write_text(t, encoding='utf-8')"
-}
-
-# 2. Check Python venv & frontend node_modules
+# 1. Check Python venv & ensure .env exists
 $VenvPython = "$Root\.venv\Scripts\python.exe"
 if (!(Test-Path $VenvPython)) {
     throw "Virtual environment not found at $VenvPython. Run setup instructions in README.md first."
 }
+
+if (!(Test-Path "$Root\.env")) {
+    Write-Host "[1/5] Generating .env from .env.example..." -ForegroundColor Yellow
+    & $VenvPython "$Root\scripts\ensure_env.py"
+}
+
+# 2. Ensure frontend packages exist
 if (!(Test-Path "$Root\frontend\node_modules")) {
     Write-Host "[2/5] Installing frontend packages..." -ForegroundColor Yellow
     Push-Location "$Root\frontend"
@@ -51,7 +51,7 @@ if (!(Test-PortOpen -TargetHost "127.0.0.1" -Port 27017)) {
 }
 
 # 4. Idempotent DB initialization & seed
-Write-Host "[2/5] Verifying MongoDB schema & curated seed bank..." -ForegroundColor Cyan
+Write-Host "[2/5] Verifying MongoDB schema and curated seed bank..." -ForegroundColor Cyan
 $env:PYTHONPATH = "$Root\backend;$Root"
 & $VenvPython "$Root\scripts\seed_db.py"
 
@@ -81,8 +81,9 @@ if (!(Test-PortOpen -TargetHost "127.0.0.1" -Port 8000)) {
 # 6. Start Frontend Dev Server (port 5173) if not already listening
 if (!(Test-PortOpen -TargetHost "127.0.0.1" -Port 5173)) {
     Write-Host "[4/5] Starting Frontend UI on http://localhost:5173 ..." -ForegroundColor Cyan
+    $FrontendCmd = "cd /d `"$Root\frontend`" && npm run dev -- --host 127.0.0.1 --port 5173"
     $FrontendProc = Start-Process -FilePath "cmd.exe" `
-        -ArgumentList "/c", "cd /d `"$Root\frontend`" && npm run dev -- --host 127.0.0.1 --port 5173" `
+        -ArgumentList "/c", $FrontendCmd `
         -WorkingDirectory "$Root\frontend" `
         -WindowStyle Minimized `
         -PassThru
@@ -118,6 +119,6 @@ Write-Host "QUIZVERSE is LIVE at http://localhost:5173" -ForegroundColor Green
 Write-Host "API Docs: http://127.0.0.1:8000/api/docs" -ForegroundColor Gray
 Write-Host "Run STOP_QUIZVERSE.bat anytime to stop background servers." -ForegroundColor Gray
 
-if (!$NoBrowser) {
+if (!$NoBrowser -and $env:QUIZVERSE_NO_BROWSER -ne "1") {
     Start-Process "http://localhost:5173"
 }
