@@ -16,9 +16,9 @@ Parameters:
 
   InstanceType:
     Type: String
-    Default: t3.medium
-    AllowedValues: [t3.small, t3.medium, t3.large, t3a.medium]
-    Description: EC2 instance size (t3.medium 4GB RAM recommended for OpenCV + MediaPipe + MongoDB).
+    Default: c7i-flex.large
+    AllowedValues: [t3.small, c7i-flex.large, m7i-flex.large, t3.medium, t3.large, t3a.medium]
+    Description: EC2 instance size (c7i-flex.large 4GB RAM is Free Tier eligible and recommended for OpenCV + MediaPipe + MongoDB).
 
   RootVolumeSize:
     Type: Number

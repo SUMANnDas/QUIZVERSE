@@ -9,7 +9,7 @@ param(
     [string]$Profile = "uizverse",
     [string]$StackName = "quizverse-prod",
     [string]$SsmParamPrefix = "/quizverse/prod",
-    [string]$InstanceType = "t3.medium",
+    [string]$InstanceType = "c7i-flex.large",
     [string]$KeyName = "",
     [string]$SshAllowedCidr = ""
 )
