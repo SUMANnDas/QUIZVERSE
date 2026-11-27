@@ -12,12 +12,22 @@ Parameters:
   DomainName:
     Type: String
     Default: ""
-    Description: Optional public domain (e.g. quiz.example.com) for automatic Let's Encrypt HTTPS. Leave blank to auto-use sslip.io HTTPS on Elastic IP.
+    Description: Public domain name (e.g. quiz.example.com) for automatic Let's Encrypt HTTPS. Leave blank for sslip.io HTTPS.
 
   GitRepoUrl:
     Type: String
     Default: ""
-    Description: HTTPS Git repository URL to clone onto EC2 (e.g. https://github.com/SUMANnDas/QUIZVERSE.git).
+    Description: Optional HTTPS Git repository URL to clone onto EC2.
+
+  SourceS3Bucket:
+    Type: String
+    Default: ""
+    Description: Optional S3 bucket holding quizverse.tar.gz bundle when deploying without a Git remote.
+
+  SourceS3Key:
+    Type: String
+    Default: ""
+    Description: Optional S3 object key for quizverse.tar.gz bundle.
 
   AdminEmail:
     Type: String
@@ -43,9 +53,46 @@ Parameters:
 Conditions:
   HasKeyName: !Not [!Equals [!Ref KeyName, ""]]
   HasGitRepo: !Not [!Equals [!Ref GitRepoUrl, ""]]
+  HasS3Bundle: !And
+    - !Not [!Equals [!Ref SourceS3Bucket, ""]]
+    - !Not [!Equals [!Ref SourceS3Key, ""]]
   HasCustomDomain: !Not [!Equals [!Ref DomainName, ""]]
 
 Resources:
+  QuizverseInstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - !If
+          - HasS3Bundle
+          - PolicyName: ReadDeployBundleFromS3
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Effect: Allow
+                  Action: ["s3:GetObject"]
+                  Resource: !Sub "arn:aws:s3:::${SourceS3Bucket}/${SourceS3Key}"
+          - PolicyName: MinimalNoopPolicy
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Effect: Allow
+                  Action: ["sts:GetCallerIdentity"]
+                  Resource: "*"
+
+  QuizverseInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref QuizverseInstanceRole
+
   QuizverseSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
@@ -74,6 +121,7 @@ Resources:
     Properties:
       InstanceType: !Ref InstanceType
       ImageId: "{{resolve:ssm:/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id}}"
+      IamInstanceProfile: !Ref QuizverseInstanceProfile
       KeyName: !If [HasKeyName, !Ref KeyName, !Ref "AWS::NoValue"]
       SecurityGroupIds:
         - !GetAtt QuizverseSecurityGroup.GroupId
@@ -94,7 +142,14 @@ Resources:
             export DEBIAN_FRONTEND=noninteractive
 
             apt-get update -y
-            apt-get install -y ca-certificates curl gnupg git python3
+            apt-get install -y ca-certificates curl gnupg git python3 unzip
+
+            # Install AWS CLI v2 if deploying from S3 bundle
+            if [ -n "${S3Bucket}" ] && [ -n "${S3Key}" ]; then
+              curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
+              unzip -q /tmp/awscliv2.zip -d /tmp
+              /tmp/aws/install
+            fi
 
             install -m 0755 -d /etc/apt/keyrings
             curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
@@ -107,11 +162,14 @@ Resources:
             mkdir -p /opt/quizverse
             if [ -n "${RepoUrl}" ]; then
               git clone "${RepoUrl}" /opt/quizverse
-              cd /opt/quizverse
+            elif [ -n "${S3Bucket}" ] && [ -n "${S3Key}" ]; then
+              aws s3 cp "s3://${S3Bucket}/${S3Key}" /tmp/quizverse.tar.gz
+              tar -xzf /tmp/quizverse.tar.gz -C /opt/quizverse
             else
-              echo "No GitRepoUrl provided; copy project to /opt/quizverse manually." > /opt/quizverse/README_DEPLOY.txt
+              echo "Provide GitRepoUrl or SourceS3Bucket/SourceS3Key." > /opt/quizverse/README_DEPLOY.txt
               exit 0
             fi
+            cd /opt/quizverse
 
             if [ -n "${CustomDomain}" ]; then
               SITE_HOST="${CustomDomain}"
@@ -145,6 +203,8 @@ Resources:
               sleep 5
             done
           - RepoUrl: !If [HasGitRepo, !Ref GitRepoUrl, ""]
+            S3Bucket: !If [HasS3Bundle, !Ref SourceS3Bucket, ""]
+            S3Key: !If [HasS3Bundle, !Ref SourceS3Key, ""]
             CustomDomain: !If [HasCustomDomain, !Ref DomainName, ""]
             EipAddr: !Ref QuizverseEip
             AdminEmailParam: !Ref AdminEmail
@@ -158,10 +218,10 @@ Resources:
 
 Outputs:
   PublicIp:
-    Description: Elastic IP address of the QUIZVERSE EC2 host
+    Description: Elastic IP address of the QUIZVERSE EC2 host (point your DNS A-record here)
     Value: !Ref QuizverseEip
   WebsiteHttpsUrl:
-    Description: Live HTTPS URL (uses custom domain if provided, else automatic sslip.io HTTPS)
+    Description: Live HTTPS URL
     Value: !If
       - HasCustomDomain
       - !Sub "https://${DomainName}"
