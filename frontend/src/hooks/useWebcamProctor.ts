@@ -7,14 +7,18 @@ interface WebcamProctorOptions {
   consentGranted: boolean;
   intervalMs?: number;
   onRiskUpdate?: (riskScore: number, riskLevel: string) => void;
+  onCameraWarning?: (count: number, max: number, message: string) => void;
+  onAutoSubmit?: (reason: string) => void;
 }
 
 export function useWebcamProctor({
   examSessionId,
   enabled,
   consentGranted,
-  intervalMs = 5000,
+  intervalMs = 4500,
   onRiskUpdate,
+  onCameraWarning,
+  onAutoSubmit,
 }: WebcamProctorOptions) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -60,10 +64,23 @@ export function useWebcamProctor({
           track.onended = () => {
             setCameraActive(false);
             setCameraError("Webcam stream disconnected or permission revoked.");
-            void apiRequest("/proctoring/browser-event", {
+            void apiRequest<{
+              auto_submitted?: boolean;
+              camera_warning_count?: number;
+              max_camera_warnings?: number;
+              warning_message?: string | null;
+            }>("/proctoring/browser-event", {
               method: "POST",
               body: JSON.stringify({ exam_session_id: examSessionId, event_type: "camera_permission_revoked" }),
-            }).catch(() => {});
+            })
+              .then((res) => {
+                if (res.auto_submitted) {
+                  onAutoSubmit?.(res.warning_message || "Camera disconnected repeatedly. Examination cancelled and auto-submitted.");
+                } else if (res.warning_message && typeof res.camera_warning_count === "number") {
+                  onCameraWarning?.(res.camera_warning_count, res.max_camera_warnings ?? 3, res.warning_message);
+                }
+              })
+              .catch(() => {});
           };
         });
 
@@ -75,6 +92,11 @@ export function useWebcamProctor({
               processed: boolean;
               risk_score?: number;
               risk_level?: string;
+              camera_warning_count?: number;
+              max_camera_warnings?: number;
+              recommended_action?: string;
+              warning_message?: string | null;
+              auto_submitted?: boolean;
               analysis?: { face_status: string; head_pose: string };
             }>("/proctoring/frame", {
               method: "POST",
@@ -90,6 +112,15 @@ export function useWebcamProctor({
             }
             if (typeof res.risk_score === "number" && res.risk_level) {
               onRiskUpdate?.(res.risk_score, res.risk_level);
+            }
+            if (res.auto_submitted || res.recommended_action === "auto_submit") {
+              onAutoSubmit?.(
+                res.warning_message || "Maximum camera malpractice warnings exceeded. Examination cancelled and auto-submitted."
+              );
+              return;
+            }
+            if (res.recommended_action === "warning" && res.warning_message && typeof res.camera_warning_count === "number") {
+              onCameraWarning?.(res.camera_warning_count, res.max_camera_warnings ?? 3, res.warning_message);
             }
           } catch {
             // Keep proctoring non-fatal on transient hiccup
@@ -111,7 +142,7 @@ export function useWebcamProctor({
         streamRef.current = null;
       }
     };
-  }, [enabled, consentGranted, examSessionId, intervalMs, captureFrameBase64, onRiskUpdate]);
+  }, [enabled, consentGranted, examSessionId, intervalMs, captureFrameBase64, onRiskUpdate, onCameraWarning, onAutoSubmit]);
 
   return { videoRef, cameraActive, faceStatus, headPose, cameraError };
 }

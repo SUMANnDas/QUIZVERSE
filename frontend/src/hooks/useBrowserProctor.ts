@@ -6,6 +6,8 @@ interface BrowserProctorOptions {
   enabled: boolean;
   fullscreenRequired: boolean;
   onViolationAlert?: (message: string, action?: string, riskScore?: number) => void;
+  onAutoSubmit?: (reason: string) => void;
+  onCameraWarning?: (count: number, max: number, message: string) => void;
 }
 
 export function useBrowserProctor({
@@ -13,6 +15,8 @@ export function useBrowserProctor({
   enabled,
   fullscreenRequired,
   onViolationAlert,
+  onAutoSubmit,
+  onCameraWarning,
 }: BrowserProctorOptions) {
   const [violationCount, setViolationCount] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
@@ -24,7 +28,8 @@ export function useBrowserProctor({
     async (eventType: string, details: Record<string, unknown> = {}) => {
       if (!enabled || !examSessionId) return;
       const now = Date.now();
-      if (now - (lastReportRef.current[eventType] || 0) < 3000) return;
+      const isImmediateTerminationEvent = eventType === "tab_switch" || eventType === "browser_minimized";
+      if (!isImmediateTerminationEvent && now - (lastReportRef.current[eventType] || 0) < 3000) return;
       lastReportRef.current[eventType] = now;
 
       try {
@@ -33,6 +38,10 @@ export function useBrowserProctor({
           risk_score?: number;
           risk_level?: string;
           recommended_action?: string;
+          auto_submitted?: boolean;
+          camera_warning_count?: number;
+          max_camera_warnings?: number;
+          warning_message?: string | null;
         }>("/proctoring/browser-event", {
           method: "POST",
           body: JSON.stringify({ exam_session_id: examSessionId, event_type: eventType, details }),
@@ -40,6 +49,20 @@ export function useBrowserProctor({
 
         if (typeof res.risk_score === "number") setRiskScore(res.risk_score);
         if (res.risk_level) setRiskLevel(res.risk_level);
+
+        if (res.auto_submitted || res.recommended_action === "auto_submit") {
+          onAutoSubmit?.(res.warning_message || "Examination ended and auto-submitted due to tab switching.");
+          return;
+        }
+
+        if (res.warning_message && typeof res.camera_warning_count === "number") {
+          onCameraWarning?.(
+            res.camera_warning_count,
+            res.max_camera_warnings ?? 3,
+            res.warning_message
+          );
+        }
+
         if (res.logged) {
           setViolationCount((c) => c + 1);
           onViolationAlert?.(
@@ -52,7 +75,7 @@ export function useBrowserProctor({
         // Non-blocking telemetry
       }
     },
-    [enabled, examSessionId, onViolationAlert]
+    [enabled, examSessionId, onViolationAlert, onAutoSubmit, onCameraWarning]
   );
 
   const requestFullscreen = useCallback(async () => {

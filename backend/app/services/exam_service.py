@@ -654,7 +654,8 @@ async def finalize_exam_session(
     proctor_doc = await db["proctoring_sessions"].find_one({"exam_session_id": session_id})
     risk_score = int(proctor_doc.get("risk_score", 0)) if proctor_doc else 0
     risk_level = proctor_doc.get("risk_level", "normal") if proctor_doc else "normal"
-    review_status = "flagged" if risk_score >= 70 else "approved"
+    malpractice_reasons = {"tab_switch_violation", "camera_malpractice_limit_exceeded", "high_risk_threshold_exceeded"}
+    review_status = "flagged" if (risk_score >= 70 or req.reason in malpractice_reasons) else "approved"
 
     if proctor_doc:
         await db["proctoring_sessions"].update_one(
@@ -685,6 +686,7 @@ async def finalize_exam_session(
         "weaknesses": weaknesses,
         "improvement_suggestions": suggestions,
         "review_status": review_status,
+        "submit_reason": req.reason,
         "proctoring_risk_score": risk_score,
         "proctoring_risk_level": risk_level,
         "show_explanations": locked_sess.get("show_explanations_on_submit", True),
@@ -744,6 +746,7 @@ def _result_doc_to_response(doc: Dict[str, Any], show_explanations: bool) -> Exa
         weaknesses=doc.get("weaknesses", []),
         improvement_suggestions=doc.get("improvement_suggestions", []),
         review_status=doc.get("review_status", "approved"),
+        submit_reason=doc.get("submit_reason"),
         proctoring_risk_score=doc.get("proctoring_risk_score", 0),
         proctoring_risk_level=doc.get("proctoring_risk_level", "normal"),
         show_explanations=show_explanations,

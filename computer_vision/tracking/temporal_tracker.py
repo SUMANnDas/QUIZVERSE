@@ -21,7 +21,7 @@ class SessionCVState:
 class TemporalProctorTracker:
     """Tracks per-session face transitions, prolonged absences, and deduplicates repetitive alerts."""
 
-    def __init__(self, config: CVConfig, cooldown_seconds: float = 8.0) -> None:
+    def __init__(self, config: CVConfig, cooldown_seconds: float = 4.0) -> None:
         self.config = config
         self.cooldown_seconds = cooldown_seconds
         self._sessions: Dict[str, SessionCVState] = {}

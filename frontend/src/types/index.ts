@@ -73,6 +73,8 @@ export interface ProctoringPolicy {
   webcam_required: boolean;
   desktop_only: boolean;
   fullscreen_required: boolean;
+  auto_submit_on_tab_switch?: boolean;
+  max_camera_warnings?: number;
   max_tab_switches: number;
   max_fullscreen_exits: number;
   auto_submit_on_high_risk: boolean;
@@ -177,6 +179,7 @@ export interface ExamResult {
   weaknesses: string[];
   improvement_suggestions: string[];
   review_status: "approved" | "flagged" | "under_review" | "invalidated";
+  submit_reason?: string | null;
   proctoring_risk_score: number;
   proctoring_risk_level: string;
   show_explanations: boolean;

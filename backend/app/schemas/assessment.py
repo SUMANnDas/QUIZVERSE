@@ -26,7 +26,9 @@ class ProctoringPolicyConfig(BaseModel):
     webcam_required: bool = False
     desktop_only: bool = False
     fullscreen_required: bool = True
-    max_tab_switches: int = Field(default=5, ge=1, le=50)
+    auto_submit_on_tab_switch: bool = True
+    max_camera_warnings: int = Field(default=3, ge=1, le=10)
+    max_tab_switches: int = Field(default=1, ge=1, le=50)
     max_fullscreen_exits: int = Field(default=4, ge=1, le=50)
     auto_submit_on_high_risk: bool = False
     high_risk_threshold: int = Field(default=85, ge=40, le=100)
@@ -199,6 +201,7 @@ class ExamResultResponse(BaseModel):
     weaknesses: List[str]
     improvement_suggestions: List[str]
     review_status: Literal["approved", "flagged", "under_review", "invalidated"]
+    submit_reason: Optional[str] = None
     proctoring_risk_score: int
     proctoring_risk_level: str
     show_explanations: bool

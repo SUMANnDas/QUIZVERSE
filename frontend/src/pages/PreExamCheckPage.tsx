@@ -36,7 +36,9 @@ export function PreExamCheckPage() {
       webcam_required: false,
       desktop_only: false,
       fullscreen_required: true,
-      max_tab_switches: 5,
+      auto_submit_on_tab_switch: true,
+      max_camera_warnings: 3,
+      max_tab_switches: 1,
       max_fullscreen_exits: 4,
       auto_submit_on_high_risk: false,
       high_risk_threshold: 85,
@@ -169,8 +171,9 @@ export function PreExamCheckPage() {
             <ul className="space-y-2.5 text-sm text-slate-600 list-disc pl-5">
               <li>Duration: <strong>{config.duration_minutes} minutes</strong> · Questions: <strong>{config.question_count}</strong> · Mode: <strong className="capitalize">{config.exam_mode}</strong>.</li>
               <li>The countdown timer is controlled strictly by the server and will auto-submit upon expiry.</li>
-              <li>Every answer selection is autosaved. Avoid switching browser tabs, exiting fullscreen, or copying content.</li>
-              <li>Webcam frames (when enabled) are processed ephemerally in memory by OpenCV/MediaPipe for face presence and orientation—raw video is never stored continuously.</li>
+              <li><strong>Strict Tab-Switch Rule:</strong> Switching browser tabs or minimizing the exam window will immediately end and auto-submit your examination.</li>
+              <li><strong>Camera Malpractice Warnings:</strong> If webcam malpractice is detected (multiple faces, missing face, electronic device, or camera obstruction), on-screen warnings will be issued; reaching {config.proctoring_policy.max_camera_warnings ?? 3} warnings cancels and auto-submits the exam.</li>
+              <li>Every answer selection is autosaved. Webcam frames are processed ephemerally in memory by OpenCV/MediaPipe—raw video is never stored continuously.</li>
             </ul>
 
             <label className="mt-4 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 cursor-pointer">

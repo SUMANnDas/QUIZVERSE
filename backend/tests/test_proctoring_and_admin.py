@@ -1,9 +1,12 @@
 """Proctoring risk scoring, browser event processing, and administrator governance tests."""
 
+from types import SimpleNamespace
 import base64
 import cv2
 import numpy as np
 import pytest
+from app.services import proctoring_service
+from computer_vision.models.schemas import CVEvent, FrameAnalysisResult
 from tests.test_auth_and_security import _register_and_verify
 
 
@@ -12,6 +15,133 @@ def _sample_jpg_b64() -> str:
     ok, buf = cv2.imencode(".jpg", img)
     assert ok
     return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
+
+
+@pytest.mark.asyncio
+async def test_tab_switch_immediately_ends_and_autosubmits_exam(client):
+    user_toks = await _register_and_verify(client, "tabswitch@example.com")
+    u_hdr = {"Authorization": f"Bearer {user_toks['access_token']}"}
+
+    start = await client.post(
+        "/api/v1/exams/start",
+        headers=u_hdr,
+        json={
+            "category": "general_knowledge",
+            "question_count": 5,
+            "duration_minutes": 15,
+            "proctoring_consent": True,
+        },
+    )
+    assert start.status_code == 200
+    exam_id = start.json()["session_id"]
+    qid = start.json()["questions"][0]["question_id"]
+
+    # First tab switch must immediately terminate & auto-submit the exam
+    ev = await client.post(
+        "/api/v1/proctoring/browser-event",
+        headers=u_hdr,
+        json={"exam_session_id": exam_id, "event_type": "tab_switch"},
+    )
+    assert ev.status_code == 200
+    body = ev.json()
+    assert body["auto_submitted"] is True
+    assert body["recommended_action"] == "auto_submit"
+
+    # Subsequent answer modifications must fail because exam is already submitted
+    late_save = await client.put(
+        f"/api/v1/exams/{exam_id}/answers",
+        headers=u_hdr,
+        json={"question_id": qid, "selected_answer": "a"},
+    )
+    assert late_save.status_code == 409
+
+    # Result reflects termination reason and flagged review status
+    res = await client.get(f"/api/v1/exams/{exam_id}/result", headers=u_hdr)
+    assert res.status_code == 200
+    assert res.json()["submit_reason"] == "tab_switch_violation"
+    assert res.json()["review_status"] == "flagged"
+
+
+@pytest.mark.asyncio
+async def test_camera_malpractice_gives_warnings_then_cancels_after_three(client, monkeypatch):
+    user_toks = await _register_and_verify(client, "camwarn@example.com")
+    u_hdr = {"Authorization": f"Bearer {user_toks['access_token']}"}
+
+    start = await client.post(
+        "/api/v1/exams/start",
+        headers=u_hdr,
+        json={
+            "category": "general_knowledge",
+            "question_count": 5,
+            "duration_minutes": 15,
+            "proctoring_consent": True,
+            "webcam_enabled": True,
+        },
+    )
+    assert start.status_code == 200
+    exam_id = start.json()["session_id"]
+
+    # Simulate 3 distinct camera malpractice events across frames
+    malpractice_sequence = [
+        CVEvent(event_type="multiple_faces", severity="high", details={"faces_detected": 2}),
+        CVEvent(event_type="device_detected", severity="high", details={"devices": [{"label": "cell_phone", "confidence": 0.9}]}),
+        CVEvent(event_type="camera_interruption", severity="medium", details={"obstruction_detected": True}),
+    ]
+    call_idx = {"i": 0}
+
+    async def fake_cv_analysis(session_id: str, frame_base64: str, track_temporal: bool = True):
+        ev = malpractice_sequence[call_idx["i"]]
+        call_idx["i"] += 1
+        return FrameAnalysisResult(
+            camera_ok=ev.event_type != "camera_interruption",
+            faces_detected=2 if ev.event_type == "multiple_faces" else 1,
+            face_status="multiple_faces" if ev.event_type == "multiple_faces" else "one_face",
+            head_pose="facing_screen",
+            gaze_status="center",
+            events=[ev],
+        )
+
+    monkeypatch.setattr(proctoring_service, "_run_cv_analysis", fake_cv_analysis)
+
+    # Warning 1 of 3
+    w1 = await client.post(
+        "/api/v1/proctoring/frame",
+        headers=u_hdr,
+        json={"exam_session_id": exam_id, "frame_base64": _sample_jpg_b64(), "consent_granted": True},
+    )
+    assert w1.status_code == 200
+    assert w1.json()["recommended_action"] == "warning"
+    assert w1.json()["camera_warning_count"] == 1
+    assert w1.json()["auto_submitted"] is False
+    assert "Warning (1/3)" in w1.json()["warning_message"]
+
+    # Warning 2 of 3
+    w2 = await client.post(
+        "/api/v1/proctoring/frame",
+        headers=u_hdr,
+        json={"exam_session_id": exam_id, "frame_base64": _sample_jpg_b64(), "consent_granted": True},
+    )
+    assert w2.status_code == 200
+    assert w2.json()["recommended_action"] == "warning"
+    assert w2.json()["camera_warning_count"] == 2
+    assert w2.json()["auto_submitted"] is False
+    assert "Warning (2/3)" in w2.json()["warning_message"]
+
+    # Warning 3 of 3 -> exam cancelled & auto-submitted
+    w3 = await client.post(
+        "/api/v1/proctoring/frame",
+        headers=u_hdr,
+        json={"exam_session_id": exam_id, "frame_base64": _sample_jpg_b64(), "consent_granted": True},
+    )
+    assert w3.status_code == 200
+    assert w3.json()["recommended_action"] == "auto_submit"
+    assert w3.json()["camera_warning_count"] == 3
+    assert w3.json()["auto_submitted"] is True
+
+    res = await client.get(f"/api/v1/exams/{exam_id}/result", headers=u_hdr)
+    assert res.status_code == 200
+    assert res.json()["submit_reason"] == "camera_malpractice_limit_exceeded"
+    assert res.json()["review_status"] == "flagged"
 
 
 @pytest.mark.asyncio
@@ -41,21 +171,21 @@ async def test_proctoring_events_risk_scoring_and_admin_review(client):
     assert start.status_code == 200
     exam_id = start.json()["session_id"]
 
-    # Report browser violation events
+    # Report non-terminating browser violation events (fullscreen_exit & copy_attempt)
     ev1 = await client.post(
         "/api/v1/proctoring/browser-event",
         headers=u_hdr,
-        json={"exam_session_id": exam_id, "event_type": "tab_switch", "details": {"count": 1}},
+        json={"exam_session_id": exam_id, "event_type": "fullscreen_exit", "details": {"count": 1}},
     )
     assert ev1.status_code == 200
     assert ev1.json()["logged"] is True
     assert ev1.json()["risk_score"] == 10
 
-    # Immediate duplicate tab_switch within dedup window is deduplicated
+    # Immediate duplicate fullscreen_exit within dedup window is deduplicated
     ev_dup = await client.post(
         "/api/v1/proctoring/browser-event",
         headers=u_hdr,
-        json={"exam_session_id": exam_id, "event_type": "tab_switch"},
+        json={"exam_session_id": exam_id, "event_type": "fullscreen_exit"},
     )
     assert ev_dup.status_code == 200
     assert ev_dup.json().get("deduplicated") is True
@@ -64,11 +194,11 @@ async def test_proctoring_events_risk_scoring_and_admin_review(client):
     ev2 = await client.post(
         "/api/v1/proctoring/browser-event",
         headers=u_hdr,
-        json={"exam_session_id": exam_id, "event_type": "fullscreen_exit"},
+        json={"exam_session_id": exam_id, "event_type": "copy_attempt"},
     )
     assert ev2.status_code == 200
-    assert ev2.json()["risk_score"] == 20
-    assert ev2.json()["risk_level"] == "low"
+    assert ev2.json()["risk_score"] == 18
+    assert ev2.json()["risk_level"] == "normal"
 
     # CV frame consent check
     frame_denied = await client.post(

@@ -1,7 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CheckCircle2, Download, ShieldCheck, XCircle, MinusCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, ShieldCheck, XCircle, MinusCircle } from "lucide-react";
 import { DashboardLayout } from "../layouts/DashboardLayout";
 import { apiRequest, downloadPdfReport } from "../services/api";
 import type { ExamResult } from "../types";
@@ -50,6 +50,24 @@ export function ExamResultPage() {
             </button>
           </div>
         </div>
+
+        {(result.submit_reason === "tab_switch_violation" ||
+          result.submit_reason === "camera_malpractice_limit_exceeded" ||
+          result.submit_reason === "high_risk_threshold_exceeded") && (
+          <div className="flex items-start gap-3 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
+            <AlertTriangle className="h-5 w-5 text-rose-700 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold">Examination Terminated &amp; Auto-Submitted</p>
+              <p className="text-xs text-rose-800 mt-0.5">
+                {result.submit_reason === "tab_switch_violation"
+                  ? "This session was ended and auto-submitted immediately because a browser tab switch was detected."
+                  : result.submit_reason === "camera_malpractice_limit_exceeded"
+                    ? "This session was cancelled and auto-submitted after exceeding the maximum allowed camera malpractice warnings."
+                    : "This session was auto-submitted due to exceeding the proctoring risk threshold."}
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Metrics Grid */}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">

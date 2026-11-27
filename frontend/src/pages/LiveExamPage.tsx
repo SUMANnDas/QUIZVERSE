@@ -25,6 +25,8 @@ export function LiveExamPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [proctorAlert, setProctorAlert] = useState<string | null>(null);
+  const [cameraWarningModal, setCameraWarningModal] = useState<{ count: number; max: number; message: string } | null>(null);
+  const [cameraWarningCount, setCameraWarningCount] = useState<number>(0);
   const [isOnline, setIsOnline] = useState<boolean>(typeof navigator !== "undefined" ? navigator.onLine : true);
   const pendingQueueRef = useRef<Record<string, { selected: AnswerRecordState["selected_answer"]; marked: boolean; timeSpent: number }>>({});
   const questionEnterTsRef = useRef<number>(Date.now());
@@ -88,6 +90,28 @@ export function LiveExamPage() {
     return () => window.clearInterval(id);
   }, [session, handleSubmitExam]);
 
+  const handleForcedAutoSubmit = useCallback(
+    async (reasonMessage: string) => {
+      if (autoSubmittedRef.current) return;
+      autoSubmittedRef.current = true;
+      pushToast(reasonMessage, "error");
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => {});
+      }
+      navigate(`/results/${sessionId}`, { replace: true });
+    },
+    [navigate, pushToast, sessionId]
+  );
+
+  const handleCameraWarning = useCallback(
+    (count: number, max: number, message: string) => {
+      setCameraWarningCount(count);
+      setCameraWarningModal({ count, max, message });
+      setProctorAlert(message);
+    },
+    []
+  );
+
   const proctoringEnabled = Boolean(session?.proctoring_policy?.enabled);
   const { violationCount, isFullscreen, riskScore, requestFullscreen } = useBrowserProctor({
     examSessionId: sessionId,
@@ -99,6 +123,10 @@ export function LiveExamPage() {
         void handleSubmitExam(true, "high_risk_threshold_exceeded");
       }
     },
+    onAutoSubmit: (reasonMsg) => {
+      void handleForcedAutoSubmit(reasonMsg);
+    },
+    onCameraWarning: handleCameraWarning,
   });
 
   const webcamOn = Boolean(navState?.webcamConsent || session?.proctoring_policy?.webcam_required);
@@ -106,7 +134,11 @@ export function LiveExamPage() {
     examSessionId: sessionId,
     enabled: webcamOn && session?.status === "in_progress",
     consentGranted: true,
-    intervalMs: 6000,
+    intervalMs: 4500,
+    onCameraWarning: handleCameraWarning,
+    onAutoSubmit: (reasonMsg) => {
+      void handleForcedAutoSubmit(reasonMsg);
+    },
   });
 
   const currentQuestion = questions[currentIdx];
@@ -416,12 +448,45 @@ export function LiveExamPage() {
                 </div>
               )}
               <p className="text-[11px] text-slate-500">
-                Browser guard active · {violationCount} browser notice(s)
+                Browser guard active · {violationCount} notice(s) · Camera warnings: {cameraWarningCount}/{session.proctoring_policy.max_camera_warnings ?? 3}
               </p>
             </div>
           )}
         </aside>
       </main>
+
+      {/* Camera Malpractice Warning Modal (Warnings 1 & 2 before auto-cancel at 3) */}
+      {cameraWarningModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            className="w-full max-w-md rounded-2xl border-2 border-rose-300 bg-white p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-700">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="inline-block rounded bg-rose-100 px-2 py-0.5 font-mono text-xs font-semibold text-rose-800">
+                  WARNING {cameraWarningModal.count} OF {cameraWarningModal.max}
+                </span>
+                <h2 className="mt-1 text-base font-bold text-slate-900">Camera Proctoring Warning</h2>
+                <p className="mt-1 text-sm text-slate-700 leading-relaxed">{cameraWarningModal.message}</p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setCameraWarningModal(null)}
+                className="rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
+              >
+                Acknowledge &amp; Continue Exam
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Submit Confirmation Modal */}
       {confirmOpen && (

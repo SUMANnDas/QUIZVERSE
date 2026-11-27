@@ -299,4 +299,77 @@ describe("QUIZVERSE Frontend Workflows", () => {
     await waitFor(() => expect(screen.getByText("82.5%")).toBeInTheDocument());
     expect(screen.getByText("95%")).toBeInTheDocument();
   });
+
+  it("auto-submits and exits LiveExamPage immediately on tab switch", async () => {
+    localStorage.setItem("qv_access_token", "tok");
+    const fetchMock = vi.fn().mockImplementation((url: string, opts?: RequestInit) => {
+      if (url.includes("/auth/me")) {
+        return Promise.resolve(new Response(JSON.stringify({ id: "u1", full_name: "Ada", email: "ada@test.com", role: "user", status: "active", email_verified: true, preferred_difficulty: "medium", created_at: new Date().toISOString() }), { status: 200 }));
+      }
+      if (url.includes("/proctoring/browser-event") && opts?.method === "POST") {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              logged: true,
+              auto_submitted: true,
+              recommended_action: "auto_submit",
+              warning_message: "Tab switching detected. Examination ended and auto-submitted.",
+            }),
+            { status: 200 }
+          )
+        );
+      }
+      if (url.includes("/exams/s999")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              session_id: "s999",
+              assessment_title: "Proctored Exam",
+              category: "general_knowledge",
+              exam_mode: "standard",
+              status: "in_progress",
+              started_at: new Date().toISOString(),
+              expires_at: new Date(Date.now() + 600_000).toISOString(),
+              remaining_seconds: 600,
+              total_questions: 1,
+              current_difficulty: "medium",
+              proctoring_policy: { enabled: true, webcam_required: false, desktop_only: false, fullscreen_required: false, auto_submit_on_tab_switch: true, max_camera_warnings: 3, max_tab_switches: 1, max_fullscreen_exits: 4, auto_submit_on_high_risk: false, high_risk_threshold: 85 },
+              questions: [
+                {
+                  question_id: "q1",
+                  statement: "Sample guarded question",
+                  category: "general_knowledge",
+                  subcategory: "Science",
+                  difficulty: "easy",
+                  question_type: "true_false",
+                  options: [{ id: "true", text: "True" }, { id: "false", text: "False" }],
+                  time_recommendation_sec: 45,
+                  tags: [],
+                },
+              ],
+              answers: {},
+            }),
+            { status: 200 }
+          )
+        );
+      }
+      return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/exam/:sessionId" element={<LiveExamPage />} />
+        <Route path="/results/:sessionId" element={<div>Exam Auto Submitted Result Page</div>} />
+      </Routes>,
+      ["/exam/s999"]
+    );
+
+    await waitFor(() => expect(screen.getByText("Sample guarded question")).toBeInTheDocument());
+    Object.defineProperty(document, "hidden", { value: true, configurable: true });
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    await waitFor(() => expect(screen.getByText("Exam Auto Submitted Result Page")).toBeInTheDocument());
+  });
 });
