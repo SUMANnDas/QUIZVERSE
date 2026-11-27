@@ -1,0 +1,73 @@
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: quizverse-caddy
+    restart: unless-stopped
+    depends_on:
+      - frontend
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - SITE_ADDRESS=${SITE_ADDRESS:-:80}
+    volumes:
+      - ./deploy/aws/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  mongodb:
+    image: mongo:8.0
+    container_name: quizverse-mongo
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try{rs.status().ok}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb:27017'}]}).ok}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  cv-service:
+    build:
+      context: .
+      dockerfile: computer_vision/Dockerfile
+    container_name: quizverse-cv
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - YOLO_CONFIG_DIR=/tmp
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: quizverse-backend
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      cv-service:
+        condition: service_started
+    env_file:
+      - .env
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/?replicaSet=rs0
+      - CV_SERVICE_MODE=service
+      - CV_SERVICE_URL=http://cv-service:8001
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: quizverse-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
+  caddy_data:
+  caddy_config:

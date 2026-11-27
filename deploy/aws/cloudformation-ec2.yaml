@@ -1,0 +1,171 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  QUIZVERSE Production Stack on AWS EC2 (Ubuntu 24.04 + Docker Compose + Caddy Automatic HTTPS + MongoDB 8.0 + FastAPI + OpenCV CV Service)
+
+Parameters:
+  InstanceType:
+    Type: String
+    Default: t3.medium
+    AllowedValues: [t3.small, t3.medium, t3.large, t3a.medium]
+    Description: EC2 instance size (t3.medium 4GB RAM recommended for OpenCV + MediaPipe + MongoDB).
+
+  DomainName:
+    Type: String
+    Default: ""
+    Description: Optional public domain (e.g. quiz.example.com) for automatic Let's Encrypt HTTPS. Leave blank to auto-use sslip.io HTTPS on Elastic IP.
+
+  GitRepoUrl:
+    Type: String
+    Default: ""
+    Description: HTTPS Git repository URL to clone onto EC2 (e.g. https://github.com/SUMANnDas/QUIZVERSE.git).
+
+  AdminEmail:
+    Type: String
+    Default: admin@quizverse.app
+    Description: Initial administrator account email seeded into MongoDB.
+
+  AdminPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 10
+    Description: Initial administrator password (min 10 chars, upper, lower, digit, special char).
+
+  SshAllowedCidr:
+    Type: String
+    Default: 0.0.0.0/0
+    Description: CIDR allowed for SSH port 22 (restrict to your IP/32 in production).
+
+  KeyName:
+    Type: String
+    Default: ""
+    Description: Optional EC2 KeyPair name for SSH access.
+
+Conditions:
+  HasKeyName: !Not [!Equals [!Ref KeyName, ""]]
+  HasGitRepo: !Not [!Equals [!Ref GitRepoUrl, ""]]
+  HasCustomDomain: !Not [!Equals [!Ref DomainName, ""]]
+
+Resources:
+  QuizverseSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow HTTP, HTTPS, and optional SSH for QUIZVERSE
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Ref SshAllowedCidr
+
+  QuizverseEip:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+
+  QuizverseInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: !Ref InstanceType
+      ImageId: "{{resolve:ssm:/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id}}"
+      KeyName: !If [HasKeyName, !Ref KeyName, !Ref "AWS::NoValue"]
+      SecurityGroupIds:
+        - !GetAtt QuizverseSecurityGroup.GroupId
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs:
+            VolumeSize: 30
+            VolumeType: gp3
+            Encrypted: true
+      Tags:
+        - Key: Name
+          Value: quizverse-production
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            set -euo pipefail
+            export DEBIAN_FRONTEND=noninteractive
+
+            apt-get update -y
+            apt-get install -y ca-certificates curl gnupg git python3
+
+            install -m 0755 -d /etc/apt/keyrings
+            curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+            chmod a+r /etc/apt/keyrings/docker.gpg
+            echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list
+            apt-get update -y
+            apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+            systemctl enable --now docker
+
+            mkdir -p /opt/quizverse
+            if [ -n "${RepoUrl}" ]; then
+              git clone "${RepoUrl}" /opt/quizverse
+              cd /opt/quizverse
+            else
+              echo "No GitRepoUrl provided; copy project to /opt/quizverse manually." > /opt/quizverse/README_DEPLOY.txt
+              exit 0
+            fi
+
+            if [ -n "${CustomDomain}" ]; then
+              SITE_HOST="${CustomDomain}"
+            else
+              SITE_HOST="${EipAddr}.sslip.io"
+            fi
+
+            JWT_SEC=$(python3 -c "import secrets; print(secrets.token_urlsafe(48))")
+            REF_SEC=$(python3 -c "import secrets; print(secrets.token_urlsafe(48))")
+            CSRF_SEC=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
+            CV_KEY=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
+
+            cp .env.example .env
+            sed -i "s|^APP_ENV=.*|APP_ENV=production|" .env
+            sed -i "s|^COOKIE_SECURE=.*|COOKIE_SECURE=true|" .env
+            sed -i "s|^FRONTEND_URL=.*|FRONTEND_URL=https://${!SITE_HOST}|" .env
+            sed -i "s|^CORS_ORIGINS=.*|CORS_ORIGINS=https://${!SITE_HOST}|" .env
+            sed -i "s|^JWT_SECRET_KEY=.*|JWT_SECRET_KEY=${!JWT_SEC}|" .env
+            sed -i "s|^JWT_REFRESH_SECRET_KEY=.*|JWT_REFRESH_SECRET_KEY=${!REF_SEC}|" .env
+            sed -i "s|^CSRF_SECRET_KEY=.*|CSRF_SECRET_KEY=${!CSRF_SEC}|" .env
+            sed -i "s|^CV_SERVICE_API_KEY=.*|CV_SERVICE_API_KEY=${!CV_KEY}|" .env
+            sed -i "s|^SEED_ADMIN_EMAIL=.*|SEED_ADMIN_EMAIL=${AdminEmailParam}|" .env
+            sed -i "s|^SEED_ADMIN_PASSWORD=.*|SEED_ADMIN_PASSWORD=${AdminPasswordParam}|" .env
+            echo "SITE_ADDRESS=${!SITE_HOST}" >> .env
+
+            docker compose -f docker-compose.prod.yml up -d --build
+            for i in $(seq 1 20); do
+              if docker compose -f docker-compose.prod.yml exec -T backend python /app/scripts/seed_db.py; then
+                break
+              fi
+              sleep 5
+            done
+          - RepoUrl: !If [HasGitRepo, !Ref GitRepoUrl, ""]
+            CustomDomain: !If [HasCustomDomain, !Ref DomainName, ""]
+            EipAddr: !Ref QuizverseEip
+            AdminEmailParam: !Ref AdminEmail
+            AdminPasswordParam: !Ref AdminPassword
+
+  QuizverseEipAssoc:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      InstanceId: !Ref QuizverseInstance
+      AllocationId: !GetAtt QuizverseEip.AllocationId
+
+Outputs:
+  PublicIp:
+    Description: Elastic IP address of the QUIZVERSE EC2 host
+    Value: !Ref QuizverseEip
+  WebsiteHttpsUrl:
+    Description: Live HTTPS URL (uses custom domain if provided, else automatic sslip.io HTTPS)
+    Value: !If
+      - HasCustomDomain
+      - !Sub "https://${DomainName}"
+      - !Sub "https://${QuizverseEip}.sslip.io"
+  InstanceId:
+    Description: EC2 Instance ID
+    Value: !Ref QuizverseInstance
