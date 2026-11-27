@@ -6,8 +6,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
+ARG INSTALL_YOLO=false
 COPY computer_vision/requirements.txt /app/computer_vision/requirements.txt
-RUN pip install --no-cache-dir -r /app/computer_vision/requirements.txt
+RUN if [ "$INSTALL_YOLO" = "true" ]; then \
+      pip install --no-cache-dir -r /app/computer_vision/requirements.txt; \
+    else \
+      grep -v '^ultralytics' /app/computer_vision/requirements.txt > /tmp/requirements-no-yolo.txt && \
+      pip install --no-cache-dir -r /tmp/requirements-no-yolo.txt; \
+    fi
 
 COPY computer_vision /app/computer_vision
 

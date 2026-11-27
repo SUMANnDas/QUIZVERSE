@@ -1,18 +1,36 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  QUIZVERSE Production Stack on AWS EC2 (Ubuntu 24.04 + Docker Compose + Caddy Automatic HTTPS + MongoDB 8.0 + FastAPI + OpenCV CV Service)
+  QUIZVERSE full-stack assessment platform on EC2 — Ubuntu 24.04 + Docker Compose +
+  Caddy automatic HTTPS + MongoDB 8.0, managed via SSM Session Manager and IMDSv2 without public SSH.
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
 
 Parameters:
+  Environment:
+    Type: String
+    Default: production
+    AllowedValues: [production, staging, development]
+    Description: Deployment environment classification for tagging and auditing.
+
   InstanceType:
     Type: String
     Default: t3.medium
     AllowedValues: [t3.small, t3.medium, t3.large, t3a.medium]
     Description: EC2 instance size (t3.medium 4GB RAM recommended for OpenCV + MediaPipe + MongoDB).
 
+  RootVolumeSize:
+    Type: Number
+    Default: 40
+    MinValue: 20
+    MaxValue: 100
+    Description: Encrypted gp3 root EBS volume size in GiB (40 GiB recommended for Docker builds + MongoDB).
+
   DomainName:
     Type: String
     Default: ""
-    Description: Public domain name (e.g. quiz.example.com) for automatic Let's Encrypt HTTPS. Leave blank for sslip.io HTTPS.
+    Description: Optional public domain (e.g. quiz.example.com). Leave blank for https://quizverse.<ElasticIP>.sslip.io.
 
   GitRepoUrl:
     Type: String
@@ -22,33 +40,28 @@ Parameters:
   SourceS3Bucket:
     Type: String
     Default: ""
-    Description: Optional S3 bucket holding quizverse.tar.gz bundle when deploying without a Git remote.
+    Description: Optional private S3 bucket holding quizverse.tar.gz bundle.
 
   SourceS3Key:
     Type: String
     Default: ""
     Description: Optional S3 object key for quizverse.tar.gz bundle.
 
-  AdminEmail:
+  SsmParamPrefix:
     Type: String
-    Default: admin@quizverse.app
-    Description: Initial administrator account email seeded into MongoDB.
-
-  AdminPassword:
-    Type: String
-    NoEcho: true
-    MinLength: 10
-    Description: Initial administrator password (min 10 chars, upper, lower, digit, special char).
+    Default: /quizverse/prod
+    AllowedPattern: "^/[a-zA-Z0-9/_-]+$"
+    Description: SSM Parameter Store path prefix holding encrypted application secrets (admin + SMTP).
 
   SshAllowedCidr:
     Type: String
-    Default: 0.0.0.0/0
-    Description: CIDR allowed for SSH port 22 (restrict to your IP/32 in production).
+    Default: ""
+    Description: Optional restricted SSH CIDR (e.g. 203.0.113.25/32). Leave blank to disable SSH and use SSM.
 
   KeyName:
     Type: String
     Default: ""
-    Description: Optional EC2 KeyPair name for SSH access.
+    Description: Optional EC2 KeyPair name when restricted SSH access is explicitly required.
 
 Conditions:
   HasKeyName: !Not [!Equals [!Ref KeyName, ""]]
@@ -57,8 +70,10 @@ Conditions:
     - !Not [!Equals [!Ref SourceS3Bucket, ""]]
     - !Not [!Equals [!Ref SourceS3Key, ""]]
   HasCustomDomain: !Not [!Equals [!Ref DomainName, ""]]
+  HasRestrictedSsh: !Not [!Equals [!Ref SshAllowedCidr, ""]]
 
 Resources:
+  # Least-privilege EC2 role: SSM Session Manager access + scoped SSM parameter reads (no wildcard Secrets/S3).
   QuizverseInstanceRole:
     Type: AWS::IAM::Role
     Properties:
@@ -69,23 +84,48 @@ Resources:
             Principal:
               Service: ec2.amazonaws.com
             Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"
       Policies:
-        - !If
-          - HasS3Bundle
-          - PolicyName: ReadDeployBundleFromS3
-            PolicyDocument:
-              Version: "2012-10-17"
-              Statement:
-                - Effect: Allow
-                  Action: ["s3:GetObject"]
-                  Resource: !Sub "arn:aws:s3:::${SourceS3Bucket}/${SourceS3Key}"
-          - PolicyName: MinimalNoopPolicy
-            PolicyDocument:
-              Version: "2012-10-17"
-              Statement:
-                - Effect: Allow
-                  Action: ["sts:GetCallerIdentity"]
-                  Resource: "*"
+        - PolicyName: ReadQuizverseParametersFromSSM
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ssm:GetParametersByPath
+                  - ssm:GetParameter
+                  - ssm:GetParameters
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SsmParamPrefix}"
+                  - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SsmParamPrefix}/*"
+              - Effect: Allow
+                Action:
+                  - kms:Decrypt
+                Resource: !Sub "arn:${AWS::Partition}:kms:${AWS::Region}:${AWS::AccountId}:key/*"
+                Condition:
+                  StringEquals:
+                    kms:ViaService: !Sub "ssm.${AWS::Region}.amazonaws.com"
+      Tags:
+        - Key: Project
+          Value: QUIZVERSE
+        - Key: Environment
+          Value: !Ref Environment
+
+  # Grant read-only access only to the exact staged release archive when deploying from S3.
+  QuizverseS3ReadPolicy:
+    Type: AWS::IAM::Policy
+    Condition: HasS3Bundle
+    Properties:
+      PolicyName: ReadDeployBundleFromS3
+      Roles:
+        - !Ref QuizverseInstanceRole
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: ["s3:GetObject"]
+            Resource: !Sub "arn:${AWS::Partition}:s3:::${SourceS3Bucket}/${SourceS3Key}"
 
   QuizverseInstanceProfile:
     Type: AWS::IAM::InstanceProfile
@@ -93,28 +133,53 @@ Resources:
       Roles:
         - !Ref QuizverseInstanceRole
 
+  # Public web entrypoint (80 for ACME + HTTP->HTTPS redirect, 443 for TLS); SSH omitted by default.
   QuizverseSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: Allow HTTP, HTTPS, and optional SSH for QUIZVERSE
+      GroupDescription: Allow HTTP and HTTPS for QUIZVERSE web entrypoint (SSM replaces public SSH)
       SecurityGroupIngress:
         - IpProtocol: tcp
           FromPort: 80
           ToPort: 80
           CidrIp: 0.0.0.0/0
+          Description: HTTP for ACME HTTP-01 challenge and redirect to HTTPS
         - IpProtocol: tcp
           FromPort: 443
           ToPort: 443
           CidrIp: 0.0.0.0/0
-        - IpProtocol: tcp
-          FromPort: 22
-          ToPort: 22
-          CidrIp: !Ref SshAllowedCidr
+          Description: Public HTTPS web and WebSocket traffic terminated by Caddy
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-sg"
+        - Key: Project
+          Value: QUIZVERSE
+        - Key: Environment
+          Value: !Ref Environment
+
+  # Optional restricted SSH rule added only if operator supplies an explicit CIDR.
+  QuizverseSshIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: HasRestrictedSsh
+    Properties:
+      GroupId: !GetAtt QuizverseSecurityGroup.GroupId
+      IpProtocol: tcp
+      FromPort: 22
+      ToPort: 22
+      CidrIp: !Ref SshAllowedCidr
+      Description: Restricted operator SSH access
 
   QuizverseEip:
     Type: AWS::EC2::EIP
     Properties:
       Domain: vpc
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-eip"
+        - Key: Project
+          Value: QUIZVERSE
+        - Key: Environment
+          Value: !Ref Environment
 
   QuizverseInstance:
     Type: AWS::EC2::Instance
@@ -125,31 +190,54 @@ Resources:
       KeyName: !If [HasKeyName, !Ref KeyName, !Ref "AWS::NoValue"]
       SecurityGroupIds:
         - !GetAtt QuizverseSecurityGroup.GroupId
+      # Enforce IMDSv2 and hop limit 1 so Docker containers cannot reach instance metadata (SSRF defense).
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpTokens: required
+        HttpPutResponseHopLimit: 1
       BlockDeviceMappings:
         - DeviceName: /dev/sda1
           Ebs:
-            VolumeSize: 30
+            VolumeSize: !Ref RootVolumeSize
             VolumeType: gp3
             Encrypted: true
+            DeleteOnTermination: true
       Tags:
         - Key: Name
-          Value: quizverse-production
+          Value: !Sub "${AWS::StackName}-host"
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: WorkloadType
+          Value: web-server
+        - Key: Project
+          Value: QUIZVERSE
+        - Key: ManagedBy
+          Value: cloudformation
       UserData:
         Fn::Base64: !Sub
           - |
             #!/bin/bash
             set -euo pipefail
+            exec > >(tee -a /var/log/quizverse-bootstrap.log) 2>&1
             export DEBIAN_FRONTEND=noninteractive
+
+            # Add 2 GiB swap so multi-container builds on 4 GiB instances stay stable.
+            if [ ! -f /swapfile ]; then
+              fallocate -l 2G /swapfile
+              chmod 600 /swapfile
+              mkswap /swapfile
+              swapon /swapfile
+              echo '/swapfile none swap sw 0 0' >> /etc/fstab
+            fi
 
             apt-get update -y
             apt-get install -y ca-certificates curl gnupg git python3 unzip
 
-            # Install AWS CLI v2 if deploying from S3 bundle
-            if [ -n "${S3Bucket}" ] && [ -n "${S3Key}" ]; then
-              curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
-              unzip -q /tmp/awscliv2.zip -d /tmp
-              /tmp/aws/install
-            fi
+            # Install AWS CLI v2 for S3 bundle fetch and SSM SecureString retrieval.
+            curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
+            unzip -q /tmp/awscliv2.zip -d /tmp
+            /tmp/aws/install
+            rm -rf /tmp/aws /tmp/awscliv2.zip
 
             install -m 0755 -d /etc/apt/keyrings
             curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
@@ -163,8 +251,9 @@ Resources:
             if [ -n "${RepoUrl}" ]; then
               git clone "${RepoUrl}" /opt/quizverse
             elif [ -n "${S3Bucket}" ] && [ -n "${S3Key}" ]; then
-              aws s3 cp "s3://${S3Bucket}/${S3Key}" /tmp/quizverse.tar.gz
+              aws s3 cp "s3://${S3Bucket}/${S3Key}" /tmp/quizverse.tar.gz --region "${StackRegion}"
               tar -xzf /tmp/quizverse.tar.gz -C /opt/quizverse
+              rm -f /tmp/quizverse.tar.gz
             else
               echo "Provide GitRepoUrl or SourceS3Bucket/SourceS3Key." > /opt/quizverse/README_DEPLOY.txt
               exit 0
@@ -174,29 +263,114 @@ Resources:
             if [ -n "${CustomDomain}" ]; then
               SITE_HOST="${CustomDomain}"
             else
-              SITE_HOST="${EipAddr}.sslip.io"
+              SITE_HOST="quizverse.${EipAddr}.sslip.io"
             fi
 
-            JWT_SEC=$(python3 -c "import secrets; print(secrets.token_urlsafe(48))")
-            REF_SEC=$(python3 -c "import secrets; print(secrets.token_urlsafe(48))")
-            CSRF_SEC=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
-            CV_KEY=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
+            # Wait briefly for Elastic IP association before starting Caddy ACME TLS issuance.
+            for i in $(seq 1 24); do
+              TOKEN=$(curl -sS -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 60" || true)
+              PUB_IP=""
+              if [ -n "$TOKEN" ]; then
+                PUB_IP=$(curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/public-ipv4" || true)
+              fi
+              if [ "$PUB_IP" = "${EipAddr}" ]; then
+                break
+              fi
+              sleep 5
+            done
 
-            cp .env.example .env
-            sed -i "s|^APP_ENV=.*|APP_ENV=production|" .env
-            sed -i "s|^COOKIE_SECURE=.*|COOKIE_SECURE=true|" .env
-            sed -i "s|^FRONTEND_URL=.*|FRONTEND_URL=https://${!SITE_HOST}|" .env
-            sed -i "s|^CORS_ORIGINS=.*|CORS_ORIGINS=https://${!SITE_HOST}|" .env
-            sed -i "s|^JWT_SECRET_KEY=.*|JWT_SECRET_KEY=${!JWT_SEC}|" .env
-            sed -i "s|^JWT_REFRESH_SECRET_KEY=.*|JWT_REFRESH_SECRET_KEY=${!REF_SEC}|" .env
-            sed -i "s|^CSRF_SECRET_KEY=.*|CSRF_SECRET_KEY=${!CSRF_SEC}|" .env
-            sed -i "s|^CV_SERVICE_API_KEY=.*|CV_SERVICE_API_KEY=${!CV_KEY}|" .env
-            sed -i "s|^SEED_ADMIN_EMAIL=.*|SEED_ADMIN_EMAIL=${AdminEmailParam}|" .env
-            sed -i "s|^SEED_ADMIN_PASSWORD=.*|SEED_ADMIN_PASSWORD=${AdminPasswordParam}|" .env
-            echo "SITE_ADDRESS=${!SITE_HOST}" >> .env
+            export QV_SITE_HOST="$SITE_HOST"
+            export QV_SSM_PREFIX="${SsmPrefix}"
+            export QV_AWS_REGION="${StackRegion}"
+
+            python3 - <<'PYEOF'
+            import json
+            import os
+            import secrets
+            import subprocess
+            from pathlib import Path
+
+            prefix = os.environ["QV_SSM_PREFIX"].rstrip("/")
+            region = os.environ["QV_AWS_REGION"]
+            site_host = os.environ["QV_SITE_HOST"]
+
+            ssm_vals = {}
+            next_token = None
+            while True:
+                cmd = [
+                    "aws", "ssm", "get-parameters-by-path",
+                    "--path", prefix,
+                    "--with-decryption",
+                    "--region", region,
+                    "--output", "json",
+                ]
+                if next_token:
+                    cmd.extend(["--next-token", next_token])
+                proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+                if proc.returncode != 0:
+                    break
+                payload = json.loads(proc.stdout or "{}")
+                for item in payload.get("Parameters", []):
+                    key = item["Name"].rsplit("/", 1)[-1]
+                    ssm_vals[key] = item["Value"]
+                next_token = payload.get("NextToken")
+                if not next_token:
+                    break
+
+            env_path = Path(".env")
+            lines = Path(".env.example").read_text(encoding="utf-8").splitlines()
+
+            updates = {
+                "APP_ENV": "production",
+                "COOKIE_SECURE": "true",
+                "FRONTEND_URL": f"https://{site_host}",
+                "FRONTEND_ORIGIN": f"https://{site_host}",
+                "CORS_ORIGINS": f"https://{site_host}",
+                "JWT_SECRET_KEY": secrets.token_urlsafe(48),
+                "JWT_REFRESH_SECRET_KEY": secrets.token_urlsafe(48),
+                "CSRF_SECRET_KEY": secrets.token_urlsafe(32),
+                "CV_SERVICE_API_KEY": secrets.token_urlsafe(32),
+                "SEED_ADMIN_EMAIL": ssm_vals.get("admin-email", "admin@quizverse.app"),
+                "SEED_ADMIN_PASSWORD": ssm_vals.get("seed-admin-password") or secrets.token_urlsafe(18) + "!Aa9",
+                "SITE_ADDRESS": site_host,
+            }
+
+            if ssm_vals.get("smtp-host"):
+                updates.update({
+                    "EMAIL_TRANSPORT": "smtp",
+                    "SMTP_HOST": ssm_vals.get("smtp-host", ""),
+                    "SMTP_PORT": ssm_vals.get("smtp-port", "465"),
+                    "SMTP_SECURITY": ssm_vals.get("smtp-security", "ssl"),
+                    "SMTP_USER": ssm_vals.get("smtp-user", ""),
+                    "SMTP_USERNAME": ssm_vals.get("smtp-user", ""),
+                    "SMTP_PASSWORD": ssm_vals.get("smtp-password", ""),
+                    "FROM_EMAIL": ssm_vals.get("from-email", ""),
+                    "EMAIL_FROM": ssm_vals.get("from-email", "no-reply@quizverse.app"),
+                    "ADMIN_EMAIL": ssm_vals.get("admin-email", ""),
+                })
+
+            seen = set()
+            out_lines = []
+            for line in lines:
+                stripped = line.strip()
+                if stripped and not stripped.startswith("#") and "=" in line:
+                    k = line.split("=", 1)[0].strip()
+                    if k in updates:
+                        out_lines.append(f"{k}={updates[k]}")
+                        seen.add(k)
+                        continue
+                out_lines.append(line)
+
+            for k, v in updates.items():
+                if k not in seen:
+                    out_lines.append(f"{k}={v}")
+
+            env_path.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
+            os.chmod(env_path, 0o600)
+            PYEOF
 
             docker compose -f docker-compose.prod.yml up -d --build
-            for i in $(seq 1 20); do
+            for i in $(seq 1 30); do
               if docker compose -f docker-compose.prod.yml exec -T backend python /app/scripts/seed_db.py; then
                 break
               fi
@@ -207,8 +381,8 @@ Resources:
             S3Key: !If [HasS3Bundle, !Ref SourceS3Key, ""]
             CustomDomain: !If [HasCustomDomain, !Ref DomainName, ""]
             EipAddr: !Ref QuizverseEip
-            AdminEmailParam: !Ref AdminEmail
-            AdminPasswordParam: !Ref AdminPassword
+            SsmPrefix: !Ref SsmParamPrefix
+            StackRegion: !Ref "AWS::Region"
 
   QuizverseEipAssoc:
     Type: AWS::EC2::EIPAssociation
@@ -218,14 +392,17 @@ Resources:
 
 Outputs:
   PublicIp:
-    Description: Elastic IP address of the QUIZVERSE EC2 host (point your DNS A-record here)
+    Description: Elastic IP address of the QUIZVERSE EC2 host
     Value: !Ref QuizverseEip
   WebsiteHttpsUrl:
-    Description: Live HTTPS URL
+    Description: Live HTTPS website URL
     Value: !If
       - HasCustomDomain
       - !Sub "https://${DomainName}"
-      - !Sub "https://${QuizverseEip}.sslip.io"
+      - !Sub "https://quizverse.${QuizverseEip}.sslip.io"
   InstanceId:
     Description: EC2 Instance ID
     Value: !Ref QuizverseInstance
+  SsmSessionCommand:
+    Description: Command to connect without SSH via AWS Systems Manager Session Manager
+    Value: !Sub "aws ssm start-session --target ${QuizverseInstance} --region ${AWS::Region}"
