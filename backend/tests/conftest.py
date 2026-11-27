@@ -1,11 +1,16 @@
 """Pytest fixtures providing isolated in-memory MongoDB (mongomock-motor) and FastAPI ASGI test client."""
 
 from datetime import datetime, timezone
+import os
 from pathlib import Path
 import sys
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from mongomock_motor import AsyncMongoMockClient
+
+# Keep automated test suite strictly offline using local_outbox regardless of local .env SMTP settings
+os.environ["EMAIL_TRANSPORT"] = "local_outbox"
+os.environ["APP_ENV"] = "test"
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = ROOT / "backend"

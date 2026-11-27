@@ -90,9 +90,20 @@ async def register_user(payload: RegisterRequest, ip_address: Optional[str] = No
     res = await db["users"].insert_one(user_doc)
     user_id = str(res.inserted_id)
 
+    email_sent_ok = True
     if requires_verif:
         verify_url = f"{settings.FRONTEND_URL}/verify-email?token={raw_verify_token}"
-        await email_service.send_email(
+        body_html = (
+            f"<div style='font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;'>"
+            f"<h2 style='color:#0f172a;margin:0 0 12px;'>Verify your QUIZVERSE email</h2>"
+            f"<p style='color:#334155;font-size:14px;line-height:1.6;'>Hello {full_name},</p>"
+            f"<p style='color:#334155;font-size:14px;line-height:1.6;'>Click the button below to verify your email address and activate your QUIZVERSE account (valid for 24 hours):</p>"
+            f"<p style='margin:24px 0;'><a href='{verify_url}' style='background:#1d4ed8;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;'>Verify Email Address</a></p>"
+            f"<p style='color:#64748b;font-size:12px;'>Or copy this link: {verify_url}</p>"
+            f"<p style='color:#64748b;font-size:12px;'>Verification token: <code>{raw_verify_token}</code></p>"
+            f"</div>"
+        )
+        email_sent_ok = await email_service.send_email(
             to_email=email,
             subject="Verify your QUIZVERSE account",
             body_text=(
@@ -101,6 +112,7 @@ async def register_user(payload: RegisterRequest, ip_address: Optional[str] = No
                 f"{verify_url}\n\n"
                 f"Verification token: {raw_verify_token}\n"
             ),
+            body_html=body_html,
             metadata={"type": "email_verification", "token": raw_verify_token},
         )
 
@@ -124,12 +136,17 @@ async def register_user(payload: RegisterRequest, ip_address: Optional[str] = No
     expose_dev_token = (
         requires_verif
         and settings.APP_ENV.lower() in {"development", "test"}
-        and settings.EMAIL_TRANSPORT == "local_outbox"
+        and (settings.EMAIL_TRANSPORT == "local_outbox" or not email_sent_ok)
+    )
+    msg = (
+        "Registration successful. Please verify your email address before signing in."
+        if requires_verif and email_sent_ok
+        else "Registration successful, though SMTP delivery failed; use the local verification fallback or check SMTP credentials."
+        if requires_verif
+        else "Registration successful."
     )
     return RegisterResponse(
-        message="Registration successful. Please verify your email address before signing in."
-        if requires_verif
-        else "Registration successful.",
+        message=msg,
         email=email,
         requires_verification=requires_verif,
         dev_verification_token=raw_verify_token if expose_dev_token else None,
@@ -193,10 +210,19 @@ async def resend_verification_email(email_raw: str) -> Dict[str, Any]:
         },
     )
     verify_url = f"{settings.FRONTEND_URL}/verify-email?token={raw_token}"
+    body_html = (
+        f"<div style='font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;'>"
+        f"<h2 style='color:#0f172a;margin:0 0 12px;'>QUIZVERSE Email Verification</h2>"
+        f"<p style='color:#334155;font-size:14px;'>Use the button below to verify your email address:</p>"
+        f"<p style='margin:24px 0;'><a href='{verify_url}' style='background:#1d4ed8;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;'>Verify Email Address</a></p>"
+        f"<p style='color:#64748b;font-size:12px;'>Verification token: <code>{raw_token}</code></p>"
+        f"</div>"
+    )
     await email_service.send_email(
         to_email=email,
         subject="QUIZVERSE Verification Link",
         body_text=f"Verify your email address:\n{verify_url}\nToken: {raw_token}\n",
+        body_html=body_html,
         metadata={"type": "email_verification", "token": raw_token},
     )
     resp: Dict[str, Any] = {"message": "If an unverified account exists for that email, a new verification link has been sent."}

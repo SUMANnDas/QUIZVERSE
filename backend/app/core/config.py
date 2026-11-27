@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     BACKEND_HOST: str = "0.0.0.0"
     BACKEND_PORT: int = 8000
     FRONTEND_URL: str = "http://localhost:5173"
+    FRONTEND_ORIGIN: str = ""
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # MongoDB
@@ -59,12 +60,28 @@ class Settings(BaseSettings):
 
     # Email
     EMAIL_TRANSPORT: str = "local_outbox"
-    EMAIL_FROM: str = "no-reply@quizverse.local"
+    EMAIL_FROM: str = "no-reply@quizverse.app"
+    FROM_EMAIL: str = ""
+    ADMIN_EMAIL: str = ""
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
+    SMTP_SECURITY: str = "starttls"
     SMTP_USERNAME: str = ""
+    SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_USE_TLS: bool = True
+
+    @property
+    def effective_from_email(self) -> str:
+        return (self.FROM_EMAIL or self.EMAIL_FROM).strip()
+
+    @property
+    def effective_smtp_user(self) -> str:
+        return (self.SMTP_USER or self.SMTP_USERNAME).strip()
+
+    @property
+    def effective_admin_email(self) -> str:
+        return self.ADMIN_EMAIL.strip()
 
     # Computer Vision
     CV_SERVICE_MODE: str = "embedded"
@@ -101,7 +118,12 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> List[str]:
-        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        origins = [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        if self.FRONTEND_ORIGIN.strip() and self.FRONTEND_ORIGIN.strip() not in origins:
+            origins.append(self.FRONTEND_ORIGIN.strip())
+        if self.FRONTEND_URL.strip() and self.FRONTEND_URL.strip() not in origins:
+            origins.append(self.FRONTEND_URL.strip())
+        return origins
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":

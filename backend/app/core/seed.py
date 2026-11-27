@@ -158,7 +158,7 @@ async def seed_curated_questions_if_empty() -> int:
 
 async def seed_admin_account_from_env(admin_email: Optional[str] = None, admin_password: Optional[str] = None) -> None:
     """Create initial admin account only when explicitly invoked with credentials from env/CLI."""
-    email = (admin_email or os.getenv("SEED_ADMIN_EMAIL") or "").strip().lower()
+    email = (admin_email or os.getenv("SEED_ADMIN_EMAIL") or os.getenv("ADMIN_EMAIL") or "").strip().lower()
     password = admin_password or os.getenv("SEED_ADMIN_PASSWORD") or ""
     if not email or not password:
         return
