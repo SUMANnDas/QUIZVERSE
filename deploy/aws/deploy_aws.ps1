@@ -2,7 +2,7 @@
 # Supports deploying from a GitHub repo (-GitRepoUrl) OR directly from local git archive via encrypted private S3.
 param(
     [string]$DomainName = "",
-    [string]$AdminEmail = "suman.mail@travarsa.net",
+    [string]$AdminEmail = "admin@quizverse.app",
     [string]$AdminPassword = "",
     [string]$GitRepoUrl = "",
     [string]$Region = "ap-southeast-2",

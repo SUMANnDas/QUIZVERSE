@@ -336,11 +336,13 @@ Resources:
             }
 
             if ssm_vals.get("smtp-host"):
+                sec_mode = ssm_vals.get("smtp-security", "ssl").lower()
                 updates.update({
                     "EMAIL_TRANSPORT": "smtp",
                     "SMTP_HOST": ssm_vals.get("smtp-host", ""),
                     "SMTP_PORT": ssm_vals.get("smtp-port", "465"),
-                    "SMTP_SECURITY": ssm_vals.get("smtp-security", "ssl"),
+                    "SMTP_SECURITY": sec_mode,
+                    "SMTP_USE_TLS": "true" if sec_mode in ("ssl", "starttls") else "false",
                     "SMTP_USER": ssm_vals.get("smtp-user", ""),
                     "SMTP_USERNAME": ssm_vals.get("smtp-user", ""),
                     "SMTP_PASSWORD": ssm_vals.get("smtp-password", ""),
