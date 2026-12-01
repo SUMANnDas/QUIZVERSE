@@ -23,6 +23,10 @@ class StartPersonalityRequest(BaseModel):
         "emotional_intelligence",
         "career_interest",
         "teamwork",
+        "learning_style",
+        "stress_resilience",
+        "creativity_innovation",
+        "conflict_negotiation",
     ]
 
 

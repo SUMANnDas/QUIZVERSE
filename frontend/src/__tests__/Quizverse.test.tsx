@@ -298,6 +298,7 @@ describe("QUIZVERSE Frontend Workflows", () => {
     renderWithProviders(<UserDashboardPage />);
     await waitFor(() => expect(screen.getByText("82.5%")).toBeInTheDocument());
     expect(screen.getByText("95%")).toBeInTheDocument();
+    expect(screen.getByText("Quick-Launch Assessment Hub")).toBeInTheDocument();
   });
 
   it("auto-submits and exits LiveExamPage immediately on tab switch", async () => {

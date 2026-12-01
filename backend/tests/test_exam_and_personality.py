@@ -181,3 +181,67 @@ async def test_personality_assessment_reverse_scoring_and_non_clinical_report(cl
     pdf = await client.get(f"/api/v1/personality/{sid}/profile/pdf", headers=hdr)
     assert pdf.status_code == 200
     assert pdf.content[:4] == b"%PDF"
+
+
+@pytest.mark.asyncio
+async def test_expanded_assessments_subcategories_and_dashboard_analytics(client):
+    tokens = await _register_and_verify(client, "cataloguser@example.com")
+    hdr = {"Authorization": f"Bearer {tokens['access_token']}"}
+
+    # Verify all 12 personality frameworks and 189 seed questions
+    catalog = await client.get("/api/v1/assessments/catalog")
+    assert catalog.status_code == 200
+    p_types = catalog.json()["personality_assessments"]
+    assert len(p_types) == 12
+    assert {p["slug"] for p in p_types} >= {"learning_style", "stress_resilience", "creativity_innovation", "conflict_negotiation"}
+
+    # Verify all 10 curated GK & IQ assessment templates exist
+    templates = await client.get("/api/v1/assessments/", headers=hdr)
+    assert templates.status_code == 200
+    tpl_list = templates.json()
+    assert len(tpl_list) >= 10
+
+    # Verify template-specific subcategory filtering (History/Geography/Culture)
+    hist_tpl = next(t for t in tpl_list if t["slug"] == "gk-history-geography-heritage")
+    start = await client.post(
+        "/api/v1/exams/start",
+        headers=hdr,
+        json={
+            "assessment_id": hist_tpl["id"],
+            "category": hist_tpl["category"],
+            "difficulty": "mixed",
+            "question_count": hist_tpl["question_count"],
+            "duration_minutes": hist_tpl["duration_minutes"],
+            "exam_mode": "standard",
+            "proctoring_consent": True,
+        },
+    )
+    assert start.status_code == 200
+    sess = start.json()
+    assert {q["subcategory"] for q in sess["questions"]}.issubset({"History", "Geography", "Art and Culture"})
+
+    # Finish exam & complete one of the new personality inventories
+    await client.post(f"/api/v1/exams/{sess['session_id']}/submit", headers=hdr, json={"auto_submitted": False})
+
+    p_start = await client.post("/api/v1/personality/start", headers=hdr, json={"assessment_type": "learning_style"})
+    assert p_start.status_code == 200
+    psess = p_start.json()
+    for item in psess["items"]:
+        await client.put(
+            f"/api/v1/personality/{psess['session_id']}/responses",
+            headers=hdr,
+            json={"item_id": item["item_id"], "likert_value": 4},
+        )
+    p_sub = await client.post(f"/api/v1/personality/{psess['session_id']}/submit", headers=hdr)
+    assert p_sub.status_code == 200
+
+    dash = await client.get("/api/v1/analytics/dashboard", headers=hdr)
+    assert dash.status_code == 200
+    djson = dash.json()
+    assert djson["total_knowledge_exams"] == 1
+    assert djson["total_personality_profiles"] == 1
+    assert len(djson["featured_exams"]) >= 10
+    assert len(djson["featured_personality"]) == 12
+    assert len(djson["recent_personality_history"]) == 1
+    assert len(djson["difficulty_breakdown"]) >= 1
+    assert len(djson["milestone_progress"]) == 4

@@ -81,6 +81,30 @@ PERSONALITY_ASSESSMENT_TYPES: List[dict] = [
         "description": "Evaluates reliability, constructive feedback, conflict navigation, shared ownership, and inclusive habits.",
         "dimensions": ["Reliability", "Constructive Feedback", "Conflict Resolution", "Shared Ownership", "Inclusivity"],
     },
+    {
+        "slug": "learning_style",
+        "title": "Cognitive & Learning Preference Inventory",
+        "description": "Examines how you absorb complex concepts across visual mapping, deep theory, hands-on drills, repetition, and peer discussion.",
+        "dimensions": ["Visual-Spatial", "Conceptual Depth", "Hands-On Practice", "Structured Review", "Collaborative Synthesis"],
+    },
+    {
+        "slug": "stress_resilience",
+        "title": "Stress Resilience & Composure Inventory",
+        "description": "Reflects self-perceived emotional recovery, calm under deadlines, cognitive reframing, boundaries, and persistence.",
+        "dimensions": ["Emotional Recovery", "Pressure Composure", "Cognitive Reframing", "Boundary Setting", "Sustained Optimism"],
+    },
+    {
+        "slug": "creativity_innovation",
+        "title": "Creativity & Divergent Thinking Inventory",
+        "description": "Explores idea generation, cross-domain curiosity, experimental mindset, pattern synthesis, and originality.",
+        "dimensions": ["Idea Fluency", "Curiosity & Exploration", "Experimentation", "Cross-Domain Synthesis", "Originality"],
+    },
+    {
+        "slug": "conflict_negotiation",
+        "title": "Conflict Resolution & Negotiation Style",
+        "description": "Evaluates collaborative problem-solving, principled assertiveness, perspective-taking, de-escalation, and fair compromise.",
+        "dimensions": ["Collaborative Solving", "Principled Assertiveness", "Perspective Taking", "De-escalation", "Constructive Compromise"],
+    },
 ]
 
 DEFAULT_DIFFICULTY_LEVELS: List[str] = ["easy", "medium", "hard"]

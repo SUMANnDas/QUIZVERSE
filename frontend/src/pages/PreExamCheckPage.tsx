@@ -11,6 +11,7 @@ interface PendingExamConfig {
   assessment_title?: string;
   category: "general_knowledge" | "iq_reasoning";
   subcategory?: string | null;
+  subcategories?: string[];
   difficulty: string;
   question_count: number;
   duration_minutes: number;

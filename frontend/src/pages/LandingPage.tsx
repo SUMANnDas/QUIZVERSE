@@ -38,7 +38,7 @@ const FAQS = [
   },
   {
     q: "Are Personality Assessment results clinical psychological diagnoses?",
-    a: "No. All eight personality inventories (including Big Five, Work Style, Leadership, and Emotional Intelligence) are non-clinical self-assessment tools using Likert-scale reflection statements normalized to 0–100 indicators. They are intended solely for personal insight and workplace communication.",
+    a: "No. All twelve personality inventories (including Big Five, Work Style, Leadership, Stress Resilience, Creativity, Learning Style, and Emotional Intelligence) are non-clinical self-assessment tools using Likert-scale reflection statements normalized to 0–100 indicators. They are intended solely for personal insight and workplace communication.",
   },
   {
     q: "What happens if my network disconnects briefly during an examination?",
@@ -141,9 +141,9 @@ export function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
             {[
-              { label: "Verified Seed Questions", value: stats ? `${stats.verified_questions}+` : "126+" },
+              { label: "Verified Seed Questions", value: stats ? `${stats.verified_questions}+` : "189+" },
               { label: "Knowledge & IQ Domains", value: stats ? String(stats.subcategories_count) : "21" },
-              { label: "Personality Frameworks", value: stats ? String(stats.personality_frameworks) : "8" },
+              { label: "Personality Frameworks", value: stats ? String(stats.personality_frameworks) : "12" },
               { label: "Completed Assessments", value: stats ? String(stats.assessments_completed) : "Live" },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-slate-200 bg-white px-5 py-4">
@@ -198,8 +198,9 @@ export function LandingPage() {
               </div>
               <h3 className="mt-4 text-xl font-semibold text-slate-900">2. Personality &amp; Behavioral Assessment</h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Eight scientifically responsible 5-point Likert self-reflection modules—including Big Five, Work Style,
-                Leadership, Communication, Decision-Making, Emotional Intelligence, Career Interest, and Teamwork.
+                Twelve structured 5-point Likert self-reflection modules—spanning Big Five, Work Style, Leadership,
+                Communication, Decision-Making, Emotional Intelligence, Career Interest, Teamwork, Learning Preference,
+                Stress Resilience, Creativity, and Conflict Negotiation.
               </p>
               <ul className="mt-5 space-y-2 text-sm text-slate-700">
                 <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> Reverse-scored statement balancing &amp; 0–100 trait normalization</li>

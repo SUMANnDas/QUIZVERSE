@@ -100,7 +100,8 @@ async def _fetch_candidate_questions(
     category: str,
     subcategory: Optional[str],
     difficulty: Optional[str],
-    limit: int = 200,
+    limit: int = 250,
+    subcategories: Optional[List[str]] = None,
 ) -> List[Dict[str, Any]]:
     db = get_database()
     query: Dict[str, Any] = {
@@ -110,12 +111,14 @@ async def _fetch_candidate_questions(
     }
     if subcategory and subcategory.lower() != "all":
         query["subcategory"] = subcategory
+    elif subcategories:
+        query["subcategory"] = {"$in": subcategories}
     if difficulty and difficulty.lower() not in {"mixed", "all", "adaptive"}:
         query["difficulty"] = difficulty.lower()
 
     docs = await db["questions"].find(query).limit(limit).to_list(length=limit)
     # If subcategory-specific pool is empty/small, broaden to category while keeping validation_status=verified
-    if not docs and subcategory:
+    if not docs and ("subcategory" in query):
         query.pop("subcategory", None)
         docs = await db["questions"].find(query).limit(limit).to_list(length=limit)
     return docs
@@ -216,6 +219,7 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
     exam_mode = req.exam_mode
     category = req.category
     subcategory = req.subcategory
+    subcategories: Optional[List[str]] = None
 
     if req.assessment_id:
         assess_doc = await db["assessments"].find_one({"_id": oid(req.assessment_id, "assessment_id"), "is_active": True})
@@ -239,6 +243,8 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
 
         assessment_title = assess_doc["title"]
         category = assess_doc["category"]
+        if not subcategory and assess_doc.get("subcategories"):
+            subcategories = list(assess_doc["subcategories"])
         duration_minutes = assess_doc.get("duration_minutes", duration_minutes)
         question_count = assess_doc.get("question_count", question_count)
         dist = DifficultyDistribution(**assess_doc.get("difficulty_distribution", {}))
@@ -264,6 +270,7 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
         subcategory=subcategory,
         difficulty=None if exam_mode == "adaptive" else req.difficulty,
         limit=250,
+        subcategories=subcategories,
     )
     if not candidates:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No verified questions available for this configuration")

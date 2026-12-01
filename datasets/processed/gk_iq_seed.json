@@ -3914,5 +3914,1883 @@
     "source": "curated_seed_bank",
     "image_data_url": null,
     "validation_status": "verified"
+  },
+  {
+    "statement": "In which Indian state is Gir National Park, renowned as the natural habitat of the Asiatic lion, located?",
+    "category": "general_knowledge",
+    "subcategory": "Indian General Knowledge",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rajasthan"
+      },
+      {
+        "id": "b",
+        "text": "Gujarat"
+      },
+      {
+        "id": "c",
+        "text": "Madhya Pradesh"
+      },
+      {
+        "id": "d",
+        "text": "Maharashtra"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Gir National Park and Wildlife Sanctuary sits in the Saurashtra region of Gujarat.",
+    "tags": [
+      "indian-general-knowledge",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which Indian space probe successfully entered Mars orbit in September 2014 on its very first attempt?",
+    "category": "general_knowledge",
+    "subcategory": "Indian General Knowledge",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Chandrayaan-1"
+      },
+      {
+        "id": "b",
+        "text": "Mangalyaan"
+      },
+      {
+        "id": "c",
+        "text": "Astrosat"
+      },
+      {
+        "id": "d",
+        "text": "Aditya-L1"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "ISRO's Mars Orbiter Mission (Mangalyaan) made India the first Asian nation to reach Mars orbit.",
+    "tags": [
+      "indian-general-knowledge",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Under which Article of the Constitution of India can the President proclaim a National Emergency?",
+    "category": "general_knowledge",
+    "subcategory": "Indian General Knowledge",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Article 324"
+      },
+      {
+        "id": "b",
+        "text": "Article 352"
+      },
+      {
+        "id": "c",
+        "text": "Article 360"
+      },
+      {
+        "id": "d",
+        "text": "Article 370"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Article 352 governs National Emergency proclamations; Article 360 covers Financial Emergency.",
+    "tags": [
+      "indian-general-knowledge",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which ocean is the smallest and shallowest of the world's five major oceans?",
+    "category": "general_knowledge",
+    "subcategory": "World General Knowledge",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Indian Ocean"
+      },
+      {
+        "id": "b",
+        "text": "Southern Ocean"
+      },
+      {
+        "id": "c",
+        "text": "Arctic Ocean"
+      },
+      {
+        "id": "d",
+        "text": "Atlantic Ocean"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "The Arctic Ocean is both the smallest and shallowest of Earth's five oceanic divisions.",
+    "tags": [
+      "world-general-knowledge",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which city hosts the global headquarters of the World Health Organization (WHO)?",
+    "category": "general_knowledge",
+    "subcategory": "World General Knowledge",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Geneva"
+      },
+      {
+        "id": "b",
+        "text": "Vienna"
+      },
+      {
+        "id": "c",
+        "text": "Brussels"
+      },
+      {
+        "id": "d",
+        "text": "Zurich"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "The WHO is headquartered in Geneva, Switzerland.",
+    "tags": [
+      "world-general-knowledge",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In which year did the United Nations General Assembly adopt the Universal Declaration of Human Rights?",
+    "category": "general_knowledge",
+    "subcategory": "World General Knowledge",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 1948,
+    "numerical_tolerance": 0.01,
+    "explanation": "The Universal Declaration of Human Rights was proclaimed in Paris on December 10, 1948.",
+    "tags": [
+      "world-general-knowledge",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "The European Renaissance cultural movement originated in the 14th century in which country?",
+    "category": "general_knowledge",
+    "subcategory": "History",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "France"
+      },
+      {
+        "id": "b",
+        "text": "Italy"
+      },
+      {
+        "id": "c",
+        "text": "Spain"
+      },
+      {
+        "id": "d",
+        "text": "Germany"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "The Renaissance began in Italian city-states such as Florence before spreading across Europe.",
+    "tags": [
+      "history",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which Andean civilization constructed the 15th-century mountain citadel of Machu Picchu?",
+    "category": "general_knowledge",
+    "subcategory": "History",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Maya"
+      },
+      {
+        "id": "b",
+        "text": "Aztec"
+      },
+      {
+        "id": "c",
+        "text": "Inca"
+      },
+      {
+        "id": "d",
+        "text": "Olmec"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Machu Picchu was built by the Inca Empire in present-day Peru.",
+    "tags": [
+      "history",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which waterway opened in 1869 to connect the Mediterranean Sea directly with the Red Sea?",
+    "category": "general_knowledge",
+    "subcategory": "History",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Suez Canal"
+      },
+      {
+        "id": "b",
+        "text": "Panama Canal"
+      },
+      {
+        "id": "c",
+        "text": "Kiel Canal"
+      },
+      {
+        "id": "d",
+        "text": "Corinth Canal"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "The Suez Canal in Egypt opened in November 1869, linking Europe and Asia by sea without rounding Africa.",
+    "tags": [
+      "history",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Mount Kilimanjaro, the highest mountain on the African continent, is located in which country?",
+    "category": "general_knowledge",
+    "subcategory": "Geography",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Kenya"
+      },
+      {
+        "id": "b",
+        "text": "Tanzania"
+      },
+      {
+        "id": "c",
+        "text": "Ethiopia"
+      },
+      {
+        "id": "d",
+        "text": "Uganda"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Mount Kilimanjaro rises to 5,895 meters in northeastern Tanzania.",
+    "tags": [
+      "geography",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which major line of latitude sits at approximately 23.5 degrees North of the Equator?",
+    "category": "general_knowledge",
+    "subcategory": "Geography",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tropic of Cancer"
+      },
+      {
+        "id": "b",
+        "text": "Tropic of Capricorn"
+      },
+      {
+        "id": "c",
+        "text": "Arctic Circle"
+      },
+      {
+        "id": "d",
+        "text": "Prime Meridian"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "The Tropic of Cancer marks the northernmost latitude where the Sun can appear directly overhead.",
+    "tags": [
+      "geography",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which landlocked nation is an enclave completely surrounded by South Africa?",
+    "category": "general_knowledge",
+    "subcategory": "Geography",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Eswatini"
+      },
+      {
+        "id": "b",
+        "text": "Botswana"
+      },
+      {
+        "id": "c",
+        "text": "Namibia"
+      },
+      {
+        "id": "d",
+        "text": "Lesotho"
+      }
+    ],
+    "correct_answer": "d",
+    "numerical_tolerance": 0.01,
+    "explanation": "Lesotho's entire border is enclosed within South Africa.",
+    "tags": [
+      "geography",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which gas makes up approximately 78% of Earth's dry atmosphere by volume?",
+    "category": "general_knowledge",
+    "subcategory": "Science",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Oxygen"
+      },
+      {
+        "id": "b",
+        "text": "Nitrogen"
+      },
+      {
+        "id": "c",
+        "text": "Carbon Dioxide"
+      },
+      {
+        "id": "d",
+        "text": "Argon"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Earth's atmosphere consists of about 78% nitrogen and 21% oxygen.",
+    "tags": [
+      "science",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What is the SI derived unit of electrical resistance?",
+    "category": "general_knowledge",
+    "subcategory": "Science",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Volt"
+      },
+      {
+        "id": "b",
+        "text": "Ampere"
+      },
+      {
+        "id": "c",
+        "text": "Ohm"
+      },
+      {
+        "id": "d",
+        "text": "Watt"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Electrical resistance is measured in Ohms, named after Georg Simon Ohm.",
+    "tags": [
+      "science",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which subatomic particle was discovered by James Chadwick in 1932, revealing the neutral constituent of atomic nuclei?",
+    "category": "general_knowledge",
+    "subcategory": "Science",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Proton"
+      },
+      {
+        "id": "b",
+        "text": "Positron"
+      },
+      {
+        "id": "c",
+        "text": "Neutron"
+      },
+      {
+        "id": "d",
+        "text": "Muon"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "James Chadwick's 1932 discovery of the neutron earned the 1935 Nobel Prize in Physics.",
+    "tags": [
+      "science",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which standard 3-digit HTTP status code means the requested web resource was Not Found?",
+    "category": "general_knowledge",
+    "subcategory": "Technology",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 404,
+    "numerical_tolerance": 0.01,
+    "explanation": "HTTP 404 indicates the server cannot find the requested route or resource.",
+    "tags": [
+      "technology",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which network protocol automatically assigns dynamic IP addresses and subnet masks to client devices?",
+    "category": "general_knowledge",
+    "subcategory": "Technology",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "DNS"
+      },
+      {
+        "id": "b",
+        "text": "DHCP"
+      },
+      {
+        "id": "c",
+        "text": "SNMP"
+      },
+      {
+        "id": "d",
+        "text": "SMTP"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP configuration automatically.",
+    "tags": [
+      "technology",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In TLS 1.3 and modern HTTPS, which property ensures past captured traffic cannot be decrypted even if a server's long-term private key leaks later?",
+    "category": "general_knowledge",
+    "subcategory": "Technology",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Perfect Forward Secrecy via ephemeral key exchange (ECDHE)"
+      },
+      {
+        "id": "b",
+        "text": "HTTP Basic Compression"
+      },
+      {
+        "id": "c",
+        "text": "Static RSA key reuse"
+      },
+      {
+        "id": "d",
+        "text": "Clear-text SNI headers"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Ephemeral Diffie-Hellman (ECDHE) negotiates per-session keys independent of long-term certificates.",
+    "tags": [
+      "technology",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What is the average-case lookup time complexity of a well-distributed Hash Table?",
+    "category": "general_knowledge",
+    "subcategory": "Computer Science",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "O(1)"
+      },
+      {
+        "id": "b",
+        "text": "O(log n)"
+      },
+      {
+        "id": "c",
+        "text": "O(n)"
+      },
+      {
+        "id": "d",
+        "text": "O(n^2)"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Hashing maps keys directly to buckets in O(1) expected constant time.",
+    "tags": [
+      "computer-science",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which Binary Search Tree traversal visits nodes in Left, Root, Right order to emit sorted values?",
+    "category": "general_knowledge",
+    "subcategory": "Computer Science",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pre-order"
+      },
+      {
+        "id": "b",
+        "text": "In-order"
+      },
+      {
+        "id": "c",
+        "text": "Post-order"
+      },
+      {
+        "id": "d",
+        "text": "Level-order"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "In-order traversal visits keys in non-decreasing sorted order for any valid BST.",
+    "tags": [
+      "computer-science",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In operating systems virtual memory, what phenomenon occurs when excessive paging leaves the CPU doing almost no useful work?",
+    "category": "general_knowledge",
+    "subcategory": "Computer Science",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Deadlock"
+      },
+      {
+        "id": "b",
+        "text": "Starvation"
+      },
+      {
+        "id": "c",
+        "text": "Thrashing"
+      },
+      {
+        "id": "d",
+        "text": "Spooling"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Thrashing happens when the active working set exceeds physical RAM, causing constant page faults.",
+    "tags": [
+      "computer-science",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which European capital hosted the 2024 Summer Olympic and Paralympic Games?",
+    "category": "general_knowledge",
+    "subcategory": "Current Affairs",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Paris"
+      },
+      {
+        "id": "b",
+        "text": "Madrid"
+      },
+      {
+        "id": "c",
+        "text": "Berlin"
+      },
+      {
+        "id": "d",
+        "text": "Rome"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Paris hosted the 2024 Summer Olympics and Paralympics across iconic French venues.",
+    "tags": [
+      "current-affairs",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which UN specialized agency publishes the annual Global Innovation Index (GII)?",
+    "category": "general_knowledge",
+    "subcategory": "Current Affairs",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "UNESCO"
+      },
+      {
+        "id": "b",
+        "text": "UNCTAD"
+      },
+      {
+        "id": "c",
+        "text": "WIPO"
+      },
+      {
+        "id": "d",
+        "text": "ILO"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "The World Intellectual Property Organization (WIPO) co-publishes the Global Innovation Index annually.",
+    "tags": [
+      "current-affairs",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Adopted in 2024, which legislation became the world's first comprehensive risk-based legal framework regulating Artificial Intelligence?",
+    "category": "general_knowledge",
+    "subcategory": "Current Affairs",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "UK Online Safety Act"
+      },
+      {
+        "id": "b",
+        "text": "EU AI Act"
+      },
+      {
+        "id": "c",
+        "text": "US CHIPS Act"
+      },
+      {
+        "id": "d",
+        "text": "GDPR Amendment IX"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "The European Union AI Act classifies AI systems by risk tiers and enforces transparency and safety duties.",
+    "tags": [
+      "current-affairs",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In cricket, how many runs are awarded when a batter hits the ball directly over the boundary rope without touching the ground?",
+    "category": "general_knowledge",
+    "subcategory": "Sports",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 6,
+    "numerical_tolerance": 0.01,
+    "explanation": "Clearing the boundary on the full scores 6 runs.",
+    "tags": [
+      "sports",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "How many players from one team are permitted on the basketball court at a time during play?",
+    "category": "general_knowledge",
+    "subcategory": "Sports",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 5,
+    "numerical_tolerance": 0.01,
+    "explanation": "Standard basketball teams field 5 players on the court simultaneously.",
+    "tags": [
+      "sports",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which city was the first to host the modern Summer Olympic Games three separate times (1908, 1948, and 2012)?",
+    "category": "general_knowledge",
+    "subcategory": "Sports",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Athens"
+      },
+      {
+        "id": "b",
+        "text": "London"
+      },
+      {
+        "id": "c",
+        "text": "Tokyo"
+      },
+      {
+        "id": "d",
+        "text": "Los Angeles"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "London became the first three-time Summer Olympic host in 2012 (followed by Paris in 2024).",
+    "tags": [
+      "sports",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "When total government expenditure exceeds total non-borrowed revenue in a fiscal year, what is the gap called?",
+    "category": "general_knowledge",
+    "subcategory": "Politics and Economy",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fiscal deficit"
+      },
+      {
+        "id": "b",
+        "text": "Trade surplus"
+      },
+      {
+        "id": "c",
+        "text": "Capital gain"
+      },
+      {
+        "id": "d",
+        "text": "Liquidity trap"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "A fiscal deficit measures how much government outlays exceed regular receipts.",
+    "tags": [
+      "politics-and-economy",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which intergovernmental forum of 19 countries plus the European Union and African Union held its 2023 summit in New Delhi?",
+    "category": "general_knowledge",
+    "subcategory": "Politics and Economy",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "ASEAN"
+      },
+      {
+        "id": "b",
+        "text": "SAARC"
+      },
+      {
+        "id": "c",
+        "text": "G20"
+      },
+      {
+        "id": "d",
+        "text": "OECD"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "India held the G20 Presidency and hosted the 2023 Leaders' Summit in New Delhi.",
+    "tags": [
+      "politics-and-economy",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What market structure exists when a small number of large firms dominate an industry and make interdependent pricing decisions?",
+    "category": "general_knowledge",
+    "subcategory": "Politics and Economy",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Perfect competition"
+      },
+      {
+        "id": "b",
+        "text": "Oligopoly"
+      },
+      {
+        "id": "c",
+        "text": "Monopsony"
+      },
+      {
+        "id": "d",
+        "text": "Barter exchange"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "An oligopoly features high concentration among a few influential producers.",
+    "tags": [
+      "politics-and-economy",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which Russian composer created the famous ballet scores 'Swan Lake' and 'The Nutcracker'?",
+    "category": "general_knowledge",
+    "subcategory": "Art and Culture",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Igor Stravinsky"
+      },
+      {
+        "id": "b",
+        "text": "Pyotr Ilyich Tchaikovsky"
+      },
+      {
+        "id": "c",
+        "text": "Sergei Rachmaninoff"
+      },
+      {
+        "id": "d",
+        "text": "Dmitri Shostakovich"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Tchaikovsky composed Swan Lake, The Sleeping Beauty, and The Nutcracker.",
+    "tags": [
+      "art-and-culture",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Traditional 'buon fresco' mural painting applies pigments onto what medium?",
+    "category": "general_knowledge",
+    "subcategory": "Art and Culture",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Freshly applied wet lime plaster"
+      },
+      {
+        "id": "b",
+        "text": "Stretched oil-primed canvas"
+      },
+      {
+        "id": "c",
+        "text": "Glazed terracotta tile"
+      },
+      {
+        "id": "d",
+        "text": "Carved marble slabs"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Pigments bind chemically with drying calcium carbonate plaster in buon fresco.",
+    "tags": [
+      "art-and-culture",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which early 20th-century avant-garde art movement pioneered by Pablo Picasso and Georges Braque depicted subjects from multiple geometric perspectives simultaneously?",
+    "category": "general_knowledge",
+    "subcategory": "Art and Culture",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Impressionism"
+      },
+      {
+        "id": "b",
+        "text": "Fauvism"
+      },
+      {
+        "id": "c",
+        "text": "Surrealism"
+      },
+      {
+        "id": "d",
+        "text": "Cubism"
+      }
+    ],
+    "correct_answer": "d",
+    "numerical_tolerance": 0.01,
+    "explanation": "Cubism revolutionized painting by breaking forms into intersecting geometric planes.",
+    "tags": [
+      "art-and-culture",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What is the arithmetic mean (average) of 14, 18, 22, 26, and 30?",
+    "category": "iq_reasoning",
+    "subcategory": "Numerical Reasoning",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 22,
+    "numerical_tolerance": 0.01,
+    "explanation": "The values are evenly spaced around the median 22: (14+18+22+26+30)/5 = 110/5 = 22.",
+    "tags": [
+      "numerical-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "An item is sold for $138 after an 8% discount on its marked price. What was the original marked price in dollars?",
+    "category": "iq_reasoning",
+    "subcategory": "Numerical Reasoning",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 150,
+    "numerical_tolerance": 0.01,
+    "explanation": "Sale price equals 92% of marked price: 138 / 0.92 = 150.",
+    "tags": [
+      "numerical-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "If 6 technicians finish an installation in 10 days working 8 hours/day, how many days will 8 technicians take working 5 hours/day?",
+    "category": "iq_reasoning",
+    "subcategory": "Numerical Reasoning",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 12,
+    "numerical_tolerance": 0.01,
+    "explanation": "Total effort = 6 * 10 * 8 = 480 technician-hours. At 8 * 5 = 40 hours/day, it takes 480 / 40 = 12 days.",
+    "tags": [
+      "numerical-reasoning",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Every square is a rectangle. Shape X is a square. Therefore Shape X is necessarily a rectangle.",
+    "category": "iq_reasoning",
+    "subcategory": "Logical Reasoning",
+    "difficulty": "easy",
+    "question_type": "true_false",
+    "options": [
+      {
+        "id": "true",
+        "text": "True"
+      },
+      {
+        "id": "false",
+        "text": "False"
+      }
+    ],
+    "correct_answer": "true",
+    "numerical_tolerance": 0.01,
+    "explanation": "By deductive syllogism, membership in 'squares' entails membership in 'rectangles'.",
+    "tags": [
+      "logical-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In a shift cipher, 'TEST' maps to 'SDRS'. Using the exact same rule, how is 'CODE' encoded?",
+    "category": "iq_reasoning",
+    "subcategory": "Logical Reasoning",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "BNCD"
+      },
+      {
+        "id": "b",
+        "text": "DPEF"
+      },
+      {
+        "id": "c",
+        "text": "AMBC"
+      },
+      {
+        "id": "d",
+        "text": "BNCE"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Each letter moves 1 step backward in the alphabet: C->B, O->N, D->C, E->D.",
+    "tags": [
+      "logical-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Four parcels A, B, C, and D have distinct weights. A is heavier than B, C is lighter than D, and B is heavier than D. Which parcel is lightest?",
+    "category": "iq_reasoning",
+    "subcategory": "Logical Reasoning",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Parcel A"
+      },
+      {
+        "id": "b",
+        "text": "Parcel B"
+      },
+      {
+        "id": "c",
+        "text": "Parcel C"
+      },
+      {
+        "id": "d",
+        "text": "Parcel D"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Ordering from heaviest to lightest: A > B > D > C, so Parcel C is lightest.",
+    "tags": [
+      "logical-reasoning",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Choose the closest synonym to the word 'CANDID'.",
+    "category": "iq_reasoning",
+    "subcategory": "Verbal Reasoning",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Secretive"
+      },
+      {
+        "id": "b",
+        "text": "Frank"
+      },
+      {
+        "id": "c",
+        "text": "Hesitant"
+      },
+      {
+        "id": "d",
+        "text": "Ornate"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Candid means truthful, straightforward, and frank.",
+    "tags": [
+      "verbal-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Architect : Blueprint :: Composer : ?",
+    "category": "iq_reasoning",
+    "subcategory": "Verbal Reasoning",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Instrument"
+      },
+      {
+        "id": "b",
+        "text": "Audience"
+      },
+      {
+        "id": "c",
+        "text": "Musical Score"
+      },
+      {
+        "id": "d",
+        "text": "Concert Hall"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "An architect drafts a blueprint; a composer writes a musical score.",
+    "tags": [
+      "verbal-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Select the strongest antonym for 'LACONIC' (concise to the point of seeming curt).",
+    "category": "iq_reasoning",
+    "subcategory": "Verbal Reasoning",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Verbose"
+      },
+      {
+        "id": "b",
+        "text": "Terse"
+      },
+      {
+        "id": "c",
+        "text": "Succinct"
+      },
+      {
+        "id": "d",
+        "text": "Pithy"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Laconic means sparing with words, whereas verbose means overly wordy.",
+    "tags": [
+      "verbal-reasoning",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Continue the alphanumeric series: B2, D4, F6, H8, ?",
+    "category": "iq_reasoning",
+    "subcategory": "Pattern Recognition",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "I9"
+      },
+      {
+        "id": "b",
+        "text": "J10"
+      },
+      {
+        "id": "c",
+        "text": "K11"
+      },
+      {
+        "id": "d",
+        "text": "J12"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Letters advance by +2 (B, D, F, H, J) paired with even indices (2, 4, 6, 8, 10).",
+    "tags": [
+      "pattern-recognition",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Find the missing value from the pattern: (2, 3 -> 11), (4, 5 -> 29), (3, 7 -> ?).",
+    "category": "iq_reasoning",
+    "subcategory": "Pattern Recognition",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 31,
+    "numerical_tolerance": 0.01,
+    "explanation": "Rule is (a * b) + a + b: 2*3+2+3=11, 4*5+4+5=29, 3*7+3+7=31.",
+    "tags": [
+      "pattern-recognition",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Find '?' in the rule-consistent pairs: [5, 3 -> 16], [7, 2 -> 45], [6, 4 -> ?].",
+    "category": "iq_reasoning",
+    "subcategory": "Pattern Recognition",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 20,
+    "numerical_tolerance": 0.01,
+    "explanation": "Rule is a^2 - b^2: 5^2-3^2=16, 7^2-2^2=45, 6^2-4^2 = 36 - 16 = 20.",
+    "tags": [
+      "pattern-recognition",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "How many straight edges does a standard 3D rectangular cube have?",
+    "category": "iq_reasoning",
+    "subcategory": "Spatial Reasoning",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 12,
+    "numerical_tolerance": 0.01,
+    "explanation": "A cube has 6 faces, 8 vertices, and 12 edges.",
+    "tags": [
+      "spatial-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A square sheet of paper is folded once in half vertically and two circular holes are punched through both layers near the open edge. When unfolded, how many holes are on the sheet?",
+    "category": "iq_reasoning",
+    "subcategory": "Spatial Reasoning",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 4,
+    "numerical_tolerance": 0.01,
+    "explanation": "Each punch penetrates 2 layers symmetrically across the fold, yielding 2 * 2 = 4 holes.",
+    "tags": [
+      "spatial-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A solid 4x4x4 cube is painted red on all outer faces and sliced into 64 unit cubes. How many unit cubes have red paint on EXACTLY one face?",
+    "category": "iq_reasoning",
+    "subcategory": "Spatial Reasoning",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 24,
+    "numerical_tolerance": 0.01,
+    "explanation": "Each of the 6 faces has a 2x2 center of 4 single-face cubes: 6 * 4 = 24.",
+    "tags": [
+      "spatial-reasoning",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What is the perimeter (in cm) of a rectangle measuring 14 cm long and 9 cm wide?",
+    "category": "iq_reasoning",
+    "subcategory": "Mathematical Aptitude",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 46,
+    "numerical_tolerance": 0.01,
+    "explanation": "Perimeter = 2 * (14 + 9) = 46 cm.",
+    "tags": [
+      "mathematical-aptitude",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A 150-meter train completely passes a stationary signal pole in 6 seconds. What is its speed in meters per second?",
+    "category": "iq_reasoning",
+    "subcategory": "Mathematical Aptitude",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 25,
+    "numerical_tolerance": 0.01,
+    "explanation": "Speed = distance / time = 150 / 6 = 25 m/s.",
+    "tags": [
+      "mathematical-aptitude",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What is the sum of the first 15 positive odd integers (1 + 3 + 5 + ... + 29)?",
+    "category": "iq_reasoning",
+    "subcategory": "Mathematical Aptitude",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 225,
+    "numerical_tolerance": 0.01,
+    "explanation": "The sum of the first n positive odd integers equals n^2: 15^2 = 225.",
+    "tags": [
+      "mathematical-aptitude",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Four runners (Maya, Liam, Noah, Zoe) finish 1st to 4th with no ties. Liam finishes 1st. Zoe finishes behind Maya. Noah finishes ahead of Maya. Who finishes 4th?",
+    "category": "iq_reasoning",
+    "subcategory": "Analytical Reasoning",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Liam"
+      },
+      {
+        "id": "b",
+        "text": "Noah"
+      },
+      {
+        "id": "c",
+        "text": "Maya"
+      },
+      {
+        "id": "d",
+        "text": "Zoe"
+      }
+    ],
+    "correct_answer": "d",
+    "numerical_tolerance": 0.01,
+    "explanation": "Since Liam is 1st and Noah > Maya > Zoe, the exact finish order is Liam (1), Noah (2), Maya (3), Zoe (4).",
+    "tags": [
+      "analytical-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Six books P, Q, R, S, T, U are stacked vertically. R is at the bottom. P sits immediately above Q. S sits immediately above P. T sits above U and below Q. Which book is on top?",
+    "category": "iq_reasoning",
+    "subcategory": "Analytical Reasoning",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "P"
+      },
+      {
+        "id": "b",
+        "text": "S"
+      },
+      {
+        "id": "c",
+        "text": "Q"
+      },
+      {
+        "id": "d",
+        "text": "T"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "From top to bottom the unique order is S, P, Q, T, U, R, placing S at the top.",
+    "tags": [
+      "analytical-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Out of 50 candidates, 32 know Python, 26 know TypeScript, and 12 know both languages. How many know NEITHER language?",
+    "category": "iq_reasoning",
+    "subcategory": "Analytical Reasoning",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 4,
+    "numerical_tolerance": 0.01,
+    "explanation": "At least one language = 32 + 26 - 12 = 46; neither = 50 - 46 = 4.",
+    "tags": [
+      "analytical-reasoning",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A single vivid anecdote about an unusual exception is sufficient to invalidate a large representative statistical study.",
+    "category": "iq_reasoning",
+    "subcategory": "Critical Thinking",
+    "difficulty": "easy",
+    "question_type": "true_false",
+    "options": [
+      {
+        "id": "true",
+        "text": "True"
+      },
+      {
+        "id": "false",
+        "text": "False"
+      }
+    ],
+    "correct_answer": "false",
+    "numerical_tolerance": 0.01,
+    "explanation": "Isolated anecdotes cannot overturn representative population-level statistical evidence.",
+    "tags": [
+      "critical-thinking",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A clinic deploys a new alert system and also doubles pharmacy review staffing the same year; error rates drop. Why can't the improvement be credited solely to the alert software?",
+    "category": "iq_reasoning",
+    "subcategory": "Critical Thinking",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Software alerts never affect errors"
+      },
+      {
+        "id": "b",
+        "text": "Increased staffing is a confounding factor changing concurrently"
+      },
+      {
+        "id": "c",
+        "text": "Error rates cannot be measured annually"
+      },
+      {
+        "id": "d",
+        "text": "Control groups are illegal in clinics"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "When two major interventions happen simultaneously without isolation, staffing acts as a confounding variable.",
+    "tags": [
+      "critical-thinking",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Why can an AI classifier validated solely on 2015 transaction records degrade silently when applied to 2026 live data?",
+    "category": "iq_reasoning",
+    "subcategory": "Critical Thinking",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "JSON schemas forbid timestamps"
+      },
+      {
+        "id": "b",
+        "text": "Data and concept drift shift real-world feature distributions over time"
+      },
+      {
+        "id": "c",
+        "text": "CPUs lose floating-point accuracy yearly"
+      },
+      {
+        "id": "d",
+        "text": "Cross-validation always lowers precision"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Behavioral shifts, inflation, and evolving patterns cause distribution drift relative to stale training data.",
+    "tags": [
+      "critical-thinking",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Complete the numerical sequence: 100, 93, 86, 79, 72, ?",
+    "category": "iq_reasoning",
+    "subcategory": "Sequence Completion",
+    "difficulty": "easy",
+    "question_type": "sequence",
+    "options": [],
+    "correct_answer": "65",
+    "numerical_tolerance": 0.01,
+    "explanation": "Subtract 7 each step: 72 - 7 = 65.",
+    "tags": [
+      "sequence-completion",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Complete the numerical sequence: 4, 9, 16, 25, 36, ?",
+    "category": "iq_reasoning",
+    "subcategory": "Sequence Completion",
+    "difficulty": "medium",
+    "question_type": "sequence",
+    "options": [],
+    "correct_answer": "49",
+    "numerical_tolerance": 0.01,
+    "explanation": "Consecutive perfect squares (2^2 through 7^2): 7^2 = 49.",
+    "tags": [
+      "sequence-completion",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Complete the numerical sequence: 1, 2, 6, 24, 120, ?",
+    "category": "iq_reasoning",
+    "subcategory": "Sequence Completion",
+    "difficulty": "hard",
+    "question_type": "sequence",
+    "options": [],
+    "correct_answer": "720",
+    "numerical_tolerance": 0.01,
+    "explanation": "Successive factorials (1!, 2!, 3!, 4!, 5!, 6!): 120 * 6 = 720.",
+    "tags": [
+      "sequence-completion",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A 24-meter steel rod must be cut into equal 3-meter pieces. How many cuts are required?",
+    "category": "iq_reasoning",
+    "subcategory": "Problem Solving",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 7,
+    "numerical_tolerance": 0.01,
+    "explanation": "24 / 3 = 8 pieces, which requires 8 - 1 = 7 cuts.",
+    "tags": [
+      "problem-solving",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A warehouse packs up to 48 kits per crate. What is the minimum number of crates needed to ship 300 kits?",
+    "category": "iq_reasoning",
+    "subcategory": "Problem Solving",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 7,
+    "numerical_tolerance": 0.01,
+    "explanation": "6 crates hold 288 kits; 12 remaining kits require a 7th crate.",
+    "tags": [
+      "problem-solving",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Two cyclists start 60 km apart and ride toward each other at 12 km/h and 18 km/h. A drone flies nonstop between them at 40 km/h until they meet. How many km does the drone fly?",
+    "category": "iq_reasoning",
+    "subcategory": "Problem Solving",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 80,
+    "numerical_tolerance": 0.01,
+    "explanation": "Closing speed = 12 + 18 = 30 km/h, so they meet in 60/30 = 2 hours; drone covers 40 * 2 = 80 km.",
+    "tags": [
+      "problem-solving",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
   }
 ]
