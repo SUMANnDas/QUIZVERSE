@@ -53,6 +53,8 @@ export function ExamResultPage() {
 
         {(result.submit_reason === "tab_switch_violation" ||
           result.submit_reason === "camera_malpractice_limit_exceeded" ||
+          result.submit_reason === "background_audio_violation" ||
+          result.submit_reason === "fullscreen_limit_exceeded" ||
           result.submit_reason === "high_risk_threshold_exceeded") && (
           <div className="flex items-start gap-3 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
             <AlertTriangle className="h-5 w-5 text-rose-700 shrink-0 mt-0.5" />
@@ -61,9 +63,13 @@ export function ExamResultPage() {
               <p className="text-xs text-rose-800 mt-0.5">
                 {result.submit_reason === "tab_switch_violation"
                   ? "This session was ended and auto-submitted immediately because a browser tab switch was detected."
-                  : result.submit_reason === "camera_malpractice_limit_exceeded"
-                    ? "This session was cancelled and auto-submitted after exceeding the maximum allowed camera malpractice warnings."
-                    : "This session was auto-submitted due to exceeding the proctoring risk threshold."}
+                  : result.submit_reason === "background_audio_violation"
+                    ? "This session was cancelled and auto-submitted because background voice/sound was detected again after an audio warning."
+                    : result.submit_reason === "fullscreen_limit_exceeded"
+                      ? "This session was ended and auto-submitted after exceeding the allowed fullscreen exit limit."
+                      : result.submit_reason === "camera_malpractice_limit_exceeded"
+                        ? "This session was cancelled and auto-submitted after exceeding the maximum allowed camera malpractice warnings."
+                        : "This session was auto-submitted due to exceeding the proctoring risk threshold."}
               </p>
             </div>
           </div>

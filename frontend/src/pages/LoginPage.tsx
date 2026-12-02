@@ -24,7 +24,11 @@ export function LoginPage() {
     setLoading(true);
     try {
       const user = await login(email, password);
-      if (from) {
+      const pendingInvite = sessionStorage.getItem("qv_pending_invite");
+      if (pendingInvite && pendingInvite.startsWith("/invite/")) {
+        sessionStorage.removeItem("qv_pending_invite");
+        navigate(pendingInvite, { replace: true });
+      } else if (from) {
         navigate(from, { replace: true });
       } else {
         navigate(user.role === "admin" ? "/admin" : "/dashboard", { replace: true });

@@ -24,6 +24,16 @@ export function useBrowserProctor({
   const [riskLevel, setRiskLevel] = useState("normal");
   const lastReportRef = useRef<Record<string, number>>({});
 
+  // Stabilize callback references so parent timer re-renders never tear down DOM listeners
+  const onViolationAlertRef = useRef(onViolationAlert);
+  const onAutoSubmitRef = useRef(onAutoSubmit);
+  const onCameraWarningRef = useRef(onCameraWarning);
+  useEffect(() => {
+    onViolationAlertRef.current = onViolationAlert;
+    onAutoSubmitRef.current = onAutoSubmit;
+    onCameraWarningRef.current = onCameraWarning;
+  }, [onViolationAlert, onAutoSubmit, onCameraWarning]);
+
   const emitEvent = useCallback(
     async (eventType: string, details: Record<string, unknown> = {}) => {
       if (!enabled || !examSessionId) return;
@@ -51,12 +61,12 @@ export function useBrowserProctor({
         if (res.risk_level) setRiskLevel(res.risk_level);
 
         if (res.auto_submitted || res.recommended_action === "auto_submit") {
-          onAutoSubmit?.(res.warning_message || "Examination ended and auto-submitted due to tab switching.");
+          onAutoSubmitRef.current?.(res.warning_message || "Examination ended and auto-submitted due to proctoring policy.");
           return;
         }
 
         if (res.warning_message && typeof res.camera_warning_count === "number") {
-          onCameraWarning?.(
+          onCameraWarningRef.current?.(
             res.camera_warning_count,
             res.max_camera_warnings ?? 3,
             res.warning_message
@@ -65,7 +75,7 @@ export function useBrowserProctor({
 
         if (res.logged) {
           setViolationCount((c) => c + 1);
-          onViolationAlert?.(
+          onViolationAlertRef.current?.(
             `Proctoring notice: ${eventType.replace(/_/g, " ")} recorded.`,
             res.recommended_action,
             res.risk_score
@@ -75,7 +85,7 @@ export function useBrowserProctor({
         // Non-blocking telemetry
       }
     },
-    [enabled, examSessionId, onViolationAlert, onAutoSubmit, onCameraWarning]
+    [enabled, examSessionId]
   );
 
   const requestFullscreen = useCallback(async () => {
@@ -155,5 +165,5 @@ export function useBrowserProctor({
     };
   }, [enabled, fullscreenRequired, emitEvent]);
 
-  return { violationCount, isFullscreen, riskScore, riskLevel, requestFullscreen, reportEvent: emitEvent };
+  return { violationCount, isFullscreen, riskScore, riskLevel, requestFullscreen, emitEvent };
 }

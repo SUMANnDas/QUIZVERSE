@@ -22,8 +22,9 @@ from app.schemas.assessment import (
     SubmitExamRequest,
 )
 from app.schemas.question import QuestionOptionSchema, QuestionPublicForExam
+from app.security.jwt_tokens import verify_camera_check_token
 from app.services.audit_service import create_notification
-from app.services.proctoring_service import ensure_proctoring_session
+from app.services.proctoring_service import clear_exam_proctoring_cache, ensure_proctoring_session
 
 DIFFICULTY_WEIGHTS: Dict[str, float] = {
     "easy": 1.0,
@@ -209,7 +210,7 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
             # Expire stale active session cleanly before starting a new one
             await finalize_exam_session(str(existing_active["_id"]), user, SubmitExamRequest(auto_submitted=True, reason="expired_before_new_session"))
 
-    # Resolve saved assessment configuration if provided
+    # Resolve saved assessment configuration or shared invite link if provided
     assessment_title = f"{req.category.replace('_', ' ').title()} Assessment"
     dist = DifficultyDistribution()
     policy = ProctoringPolicyConfig()
@@ -220,9 +221,45 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
     category = req.category
     subcategory = req.subcategory
     subcategories: Optional[List[str]] = None
+    effective_difficulty = req.difficulty
+    resolved_assessment_id = req.assessment_id
+    fixed_question_ids: Optional[List[str]] = None
 
-    if req.assessment_id:
-        assess_doc = await db["assessments"].find_one({"_id": oid(req.assessment_id, "assessment_id"), "is_active": True})
+    if req.share_code:
+        share_doc = await db["shared_links"].find_one({"share_code": req.share_code.strip(), "is_active": True})
+        if not share_doc:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shared examination link not found or inactive")
+        exp_at = share_doc.get("expires_at")
+        if exp_at:
+            if exp_at.tzinfo is None:
+                exp_at = exp_at.replace(tzinfo=timezone.utc)
+            if now > exp_at:
+                raise HTTPException(status_code=status.HTTP_410_GONE, detail="This shared examination link has expired")
+        max_att = share_doc.get("max_attempts")
+        if max_att is not None and int(share_doc.get("attempts_count", 0)) >= int(max_att):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Maximum attempt limit reached for this shared link")
+        if share_doc.get("target_kind") == "personality":
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This share link is for a personality assessment")
+
+        assessment_title = share_doc.get("title") or assessment_title
+        if share_doc.get("assessment_id"):
+            resolved_assessment_id = str(share_doc["assessment_id"])
+        else:
+            category = share_doc.get("category", category)
+            subcategory = share_doc.get("subcategory")
+            subcategories = list(share_doc.get("subcategories") or []) or None
+            effective_difficulty = share_doc.get("difficulty", "mixed")
+            question_count = int(share_doc.get("question_count", question_count))
+            duration_minutes = int(share_doc.get("duration_minutes", duration_minutes))
+            exam_mode = share_doc.get("exam_mode", exam_mode)
+            if share_doc.get("proctoring_policy"):
+                policy = ProctoringPolicyConfig(**share_doc["proctoring_policy"])
+            if share_doc.get("question_ids"):
+                fixed_question_ids = [str(qid) for qid in share_doc["question_ids"]]
+                question_count = len(fixed_question_ids)
+
+    if resolved_assessment_id:
+        assess_doc = await db["assessments"].find_one({"_id": oid(resolved_assessment_id, "assessment_id"), "is_active": True})
         if not assess_doc:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assessment template not found")
         if assess_doc["category"] == "personality":
@@ -243,15 +280,16 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
 
         assessment_title = assess_doc["title"]
         category = assess_doc["category"]
-        if not subcategory and assess_doc.get("subcategories"):
+        subcategory = None
+        if assess_doc.get("subcategories"):
             subcategories = list(assess_doc["subcategories"])
         duration_minutes = assess_doc.get("duration_minutes", duration_minutes)
         question_count = assess_doc.get("question_count", question_count)
+        effective_difficulty = assess_doc.get("default_difficulty", "mixed")
         dist = DifficultyDistribution(**assess_doc.get("difficulty_distribution", {}))
         policy = ProctoringPolicyConfig(**assess_doc.get("proctoring_policy", {}))
         show_explanations = assess_doc.get("show_explanations_on_submit", True)
-        if assess_doc.get("adaptive_enabled") and req.exam_mode != "practice":
-            exam_mode = "adaptive"
+        exam_mode = "adaptive" if assess_doc.get("adaptive_enabled") else "standard"
 
     if policy.desktop_only and req.client_device_type != "desktop":
         raise HTTPException(
@@ -259,26 +297,39 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
             detail="Administrator policy requires a desktop browser for this proctored examination.",
         )
 
-    if policy.webcam_required and not (req.proctoring_consent and req.webcam_enabled):
+    if policy.webcam_required and not (
+        req.proctoring_consent and req.webcam_enabled and verify_camera_check_token(req.camera_check_token or "", user_id)
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Webcam verification and explicit monitoring consent are required before starting.",
+            detail="Live webcam face verification, audio readiness check, and explicit monitoring consent are required before starting.",
         )
 
-    candidates = await _fetch_candidate_questions(
-        category=category,
-        subcategory=subcategory,
-        difficulty=None if exam_mode == "adaptive" else req.difficulty,
-        limit=250,
-        subcategories=subcategories,
-    )
+    if fixed_question_ids:
+        q_oids = [ObjectId(qid) for qid in fixed_question_ids if ObjectId.is_valid(qid)]
+        candidates = await db["questions"].find({"_id": {"$in": q_oids}, "is_active": True}).to_list(length=len(q_oids))
+    else:
+        candidates = await _fetch_candidate_questions(
+            category=category,
+            subcategory=subcategory,
+            difficulty=None if exam_mode == "adaptive" else effective_difficulty,
+            limit=250,
+            subcategories=subcategories,
+        )
     if not candidates:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No verified questions available for this configuration")
 
     rng = random.SystemRandom()
     actual_total = min(question_count, len(candidates))
 
-    if exam_mode == "adaptive":
+    if fixed_question_ids:
+        selected_docs = list(candidates)
+        rng.shuffle(selected_docs)
+        selected_ids = [str(q["_id"]) for q in selected_docs]
+        pools = {"easy": [], "medium": [], "hard": []}
+        option_orders = _build_option_orders(selected_docs)
+        current_difficulty = effective_difficulty.lower()
+    elif exam_mode == "adaptive":
         pools: Dict[str, List[str]] = {"easy": [], "medium": [], "hard": []}
         for q in candidates:
             lvl = q["difficulty"] if q["difficulty"] in pools else "medium"
@@ -286,7 +337,7 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
         for lst in pools.values():
             rng.shuffle(lst)
 
-        start_lvl = req.difficulty.lower() if req.difficulty.lower() in DIFFICULTY_ORDER else "medium"
+        start_lvl = effective_difficulty.lower() if effective_difficulty.lower() in DIFFICULTY_ORDER else "medium"
         first_id = None
         for probe in [start_lvl, "medium", "easy", "hard"]:
             if pools[probe]:
@@ -301,20 +352,26 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
         option_orders = _build_option_orders(candidates)
         current_difficulty = start_lvl
     else:
-        selected_docs = _select_standard_questions(candidates, actual_total, req.difficulty, dist)
+        selected_docs = _select_standard_questions(candidates, actual_total, effective_difficulty, dist)
         selected_ids = [str(q["_id"]) for q in selected_docs]
         pools = {"easy": [], "medium": [], "hard": []}
         option_orders = _build_option_orders(selected_docs)
-        current_difficulty = req.difficulty.lower()
+        current_difficulty = effective_difficulty.lower()
+
+    if req.share_code:
+        await db["shared_links"].update_one({"share_code": req.share_code.strip()}, {"$inc": {"attempts_count": 1}})
 
     expires_at = now + timedelta(minutes=duration_minutes)
     import secrets
 
     session_token = secrets.token_urlsafe(24)
+    webcam_on = bool(req.webcam_enabled or policy.webcam_required)
+    mic_on = bool(req.mic_enabled)
     session_doc = {
         "session_token": session_token,
         "user_id": user_id,
-        "assessment_id": req.assessment_id,
+        "assessment_id": resolved_assessment_id,
+        "share_code": req.share_code.strip() if req.share_code else None,
         "assessment_title": assessment_title,
         "category": category,
         "subcategory": subcategory,
@@ -331,7 +388,11 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
         "show_explanations_on_submit": show_explanations,
         "proctoring_policy": policy.model_dump(),
         "proctoring_consent": req.proctoring_consent,
-        "webcam_enabled": req.webcam_enabled,
+        "webcam_enabled": webcam_on,
+        "mic_enabled": mic_on,
+        "camera_locked": False,
+        "camera_lock_reason": None,
+        "audio_warning_count": 0,
         "proctoring_session_id": None,
     }
     res = await db["examination_sessions"].insert_one(session_doc)
@@ -342,7 +403,7 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
         proctor_session_id = await ensure_proctoring_session(
             exam_session_id=session_id,
             user_id=user_id,
-            camera_connected=req.webcam_enabled,
+            camera_connected=webcam_on,
             consent_granted=req.proctoring_consent,
             assessment_title=assessment_title,
         )
@@ -365,6 +426,11 @@ async def start_exam_session(user: Dict[str, Any], req: StartExamRequest) -> Exa
         current_difficulty=current_difficulty,
         proctoring_session_id=proctor_session_id,
         proctoring_policy=policy,
+        webcam_enabled=webcam_on,
+        mic_enabled=mic_on,
+        camera_locked=False,
+        camera_lock_reason=None,
+        audio_warning_count=0,
         questions=[_build_public_question(q, option_orders.get(str(q["_id"]))) for q in selected_docs],
         answers={},
     )
@@ -423,6 +489,11 @@ async def get_exam_session_state(session_id: str, user: Dict[str, Any]) -> ExamS
         current_difficulty=sess.get("current_difficulty", "medium"),
         proctoring_session_id=sess.get("proctoring_session_id"),
         proctoring_policy=ProctoringPolicyConfig(**sess.get("proctoring_policy", {})),
+        webcam_enabled=bool(sess.get("webcam_enabled", False)),
+        mic_enabled=bool(sess.get("mic_enabled", False)),
+        camera_locked=bool(sess.get("camera_locked", False)),
+        camera_lock_reason=sess.get("camera_lock_reason"),
+        audio_warning_count=int(sess.get("audio_warning_count", 0)),
         questions=ordered_questions,
         answers=answers_map,
     )
@@ -438,6 +509,12 @@ async def save_exam_answer(session_id: str, user: Dict[str, Any], req: SaveAnswe
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot modify another user's session")
     if sess["status"] != "in_progress":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Session is already {sess['status']}")
+    if sess.get("camera_locked"):
+        raise HTTPException(
+            status_code=status.HTTP_423_LOCKED,
+            detail=sess.get("camera_lock_reason")
+            or "Examination paused: live camera face verification is required before saving answers.",
+        )
 
     now = datetime.now(timezone.utc)
     exp = sess["expires_at"]
@@ -459,22 +536,23 @@ async def save_exam_answer(session_id: str, user: Dict[str, Any], req: SaveAnswe
                 "question_id": req.question_id,
                 "selected_answer": req.selected_answer,
                 "marked_for_review": req.marked_for_review,
-                "time_spent_sec": req.time_spent_sec,
                 "saved_at": now,
-            }
+            },
+            "$inc": {"time_spent_sec": req.time_spent_sec},
         },
         upsert=True,
     )
 
     adaptive_next: Optional[QuestionPublicForExam] = None
     current_diff = sess.get("current_difficulty", "medium")
+    q_count_now = len(sess["question_ids"])
 
-    # Adaptive routing: unlock next question when user answers the current frontier question
+    # Adaptive routing: unlock next question atomically when user answers the current frontier question
     if (
         sess["exam_mode"] == "adaptive"
         and req.selected_answer is not None
         and req.question_id == sess["question_ids"][-1]
-        and len(sess["question_ids"]) < sess["total_target_questions"]
+        and q_count_now < sess["total_target_questions"]
     ):
         q_doc = await db["questions"].find_one({"_id": ObjectId(req.question_id)})
         if q_doc:
@@ -501,14 +579,21 @@ async def save_exam_answer(session_id: str, user: Dict[str, Any], req: SaveAnswe
         if next_qid:
             next_q_doc = await db["questions"].find_one({"_id": ObjectId(next_qid)})
             if next_q_doc:
-                await db["examination_sessions"].update_one(
-                    {"_id": sess_oid},
+                frontier_check = f"question_ids.{q_count_now - 1}"
+                advanced = await db["examination_sessions"].find_one_and_update(
+                    {
+                        "_id": sess_oid,
+                        "status": "in_progress",
+                        frontier_check: req.question_id,
+                        "question_ids": {"$size": q_count_now},
+                    },
                     {
                         "$push": {"question_ids": next_qid},
                         "$set": {"adaptive_pools": pools, "current_difficulty": current_diff},
                     },
                 )
-                adaptive_next = _build_public_question(next_q_doc, sess.get("option_orders", {}).get(next_qid))
+                if advanced:
+                    adaptive_next = _build_public_question(next_q_doc, sess.get("option_orders", {}).get(next_qid))
 
     return SaveAnswerResponse(
         saved=True,
@@ -661,7 +746,13 @@ async def finalize_exam_session(
     proctor_doc = await db["proctoring_sessions"].find_one({"exam_session_id": session_id})
     risk_score = int(proctor_doc.get("risk_score", 0)) if proctor_doc else 0
     risk_level = proctor_doc.get("risk_level", "normal") if proctor_doc else "normal"
-    malpractice_reasons = {"tab_switch_violation", "camera_malpractice_limit_exceeded", "high_risk_threshold_exceeded"}
+    malpractice_reasons = {
+        "tab_switch_violation",
+        "camera_malpractice_limit_exceeded",
+        "background_audio_violation",
+        "fullscreen_limit_exceeded",
+        "high_risk_threshold_exceeded",
+    }
     review_status = "flagged" if (risk_score >= 70 or req.reason in malpractice_reasons) else "approved"
 
     if proctor_doc:
@@ -700,8 +791,17 @@ async def finalize_exam_session(
         "question_breakdown": breakdown,
         "submitted_at": now,
     }
-    res = await db["examination_results"].insert_one(result_doc)
-    result_doc["_id"] = res.inserted_id
+    try:
+        res = await db["examination_results"].insert_one(result_doc)
+        result_doc["_id"] = res.inserted_id
+    except Exception:
+        await db["examination_sessions"].update_one(
+            {"_id": sess_oid},
+            {"$set": {"status": locked_sess["status"], "submitted_at": None, "submit_reason": None}},
+        )
+        raise
+
+    await clear_exam_proctoring_cache(session_id)
 
     await create_notification(
         user_id=locked_sess["user_id"],

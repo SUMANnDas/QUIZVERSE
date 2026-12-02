@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Radio, ShieldAlert } from "lucide-react";
 import { DashboardLayout } from "../layouts/DashboardLayout";
 import { useToast } from "../context/ToastContext";
-import { ApiError, apiRequest, buildWsUrl } from "../services/api";
+import { ApiError, apiRequest, buildAuthenticatedWsUrl } from "../services/api";
 import type { ProctoringSessionItem } from "../types";
 
 export function AdminLiveProctoringPage() {
@@ -22,31 +22,60 @@ export function AdminLiveProctoringPage() {
   });
 
   useEffect(() => {
+    let cancelled = false;
     let ws: WebSocket | null = null;
-    try {
-      ws = new WebSocket(buildWsUrl("/ws/admin/proctoring"));
-      ws.onopen = () => setWsConnected(true);
-      ws.onclose = () => setWsConnected(false);
-      ws.onmessage = (ev) => {
-        try {
-          const msg = JSON.parse(ev.data);
-          if (msg.type === "proctoring_event" || msg.type === "cv_telemetry") {
-            setLiveFeed((prev) => [
-              `${new Date().toLocaleTimeString()} · Session ${String(msg.exam_session_id).slice(-6)} · ${
-                msg.type === "proctoring_event" ? msg.event?.event_type : `${msg.face_status} / ${msg.head_pose}`
-              } (Risk: ${msg.risk_score})`,
-              ...prev.slice(0, 14),
-            ]);
-            void refetch();
+    let pingTimer: number | undefined;
+    let reconnectTimer: number | undefined;
+
+    const connect = async () => {
+      try {
+        const url = await buildAuthenticatedWsUrl("/ws/admin/proctoring", "admin_proctoring");
+        if (cancelled) return;
+        ws = new WebSocket(url);
+        ws.onopen = () => {
+          setWsConnected(true);
+          pingTimer = window.setInterval(() => {
+            if (ws?.readyState === WebSocket.OPEN) {
+              ws.send("ping");
+            }
+          }, 25000);
+        };
+        ws.onclose = () => {
+          setWsConnected(false);
+          if (pingTimer) window.clearInterval(pingTimer);
+          if (!cancelled) {
+            reconnectTimer = window.setTimeout(() => {
+              void connect();
+            }, 4000);
           }
-        } catch {
-          // ignore malformed ws message
-        }
-      };
-    } catch {
-      setWsConnected(false);
-    }
+        };
+        ws.onerror = () => setWsConnected(false);
+        ws.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.type === "proctoring_event" || msg.type === "cv_telemetry") {
+              setLiveFeed((prev) => [
+                `${new Date().toLocaleTimeString()} · Session ${String(msg.exam_session_id).slice(-6)} · ${
+                  msg.type === "proctoring_event" ? msg.event?.event_type : `${msg.face_status} / ${msg.head_pose}`
+                } (Risk: ${msg.risk_score})`,
+                ...prev.slice(0, 14),
+              ]);
+              void refetch();
+            }
+          } catch {
+            // ignore malformed ws message
+          }
+        };
+      } catch {
+        setWsConnected(false);
+      }
+    };
+
+    void connect();
     return () => {
+      cancelled = true;
+      if (pingTimer) window.clearInterval(pingTimer);
+      if (reconnectTimer) window.clearTimeout(reconnectTimer);
       ws?.close();
     };
   }, [refetch]);

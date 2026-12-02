@@ -184,26 +184,34 @@ async def test_personality_assessment_reverse_scoring_and_non_clinical_report(cl
 
 
 @pytest.mark.asyncio
-async def test_expanded_assessments_subcategories_and_dashboard_analytics(client):
+async def test_expanded_assessments_subcategories_and_dashboard_analytics(client, monkeypatch):
+    from app.services import proctoring_service
+    from computer_vision.models.schemas import FrameAnalysisResult
+
     tokens = await _register_and_verify(client, "cataloguser@example.com")
     hdr = {"Authorization": f"Bearer {tokens['access_token']}"}
 
-    # Verify all 12 personality frameworks and 189 seed questions
+    # Verify all 12 personality frameworks and 273+ seed questions
     catalog = await client.get("/api/v1/assessments/catalog")
     assert catalog.status_code == 200
     p_types = catalog.json()["personality_assessments"]
     assert len(p_types) == 12
+    assert all(p["item_count"] == 12 for p in p_types)
     assert {p["slug"] for p in p_types} >= {"learning_style", "stress_resilience", "creativity_innovation", "conflict_negotiation"}
 
-    # Verify all 10 curated GK & IQ assessment templates exist
+    pub_stats = await client.get("/api/v1/assessments/public/stats")
+    assert pub_stats.status_code == 200
+    assert pub_stats.json()["verified_questions"] >= 273
+
+    # Verify all 16 curated GK & IQ assessment templates exist
     templates = await client.get("/api/v1/assessments/", headers=hdr)
     assert templates.status_code == 200
     tpl_list = templates.json()
-    assert len(tpl_list) >= 10
+    assert len(tpl_list) >= 16
 
-    # Verify template-specific subcategory filtering (History/Geography/Culture)
     hist_tpl = next(t for t in tpl_list if t["slug"] == "gk-history-geography-heritage")
-    start = await client.post(
+    # Curated proctored template rejects start without verified camera token
+    blocked_start = await client.post(
         "/api/v1/exams/start",
         headers=hdr,
         json={
@@ -216,16 +224,62 @@ async def test_expanded_assessments_subcategories_and_dashboard_analytics(client
             "proctoring_consent": True,
         },
     )
+    assert blocked_start.status_code == 400
+
+    # Issue camera check token via /proctoring/camera-check (mocking CV single-face analysis)
+    async def _fake_cv_ok(*args, **kwargs):
+        return FrameAnalysisResult(
+            camera_ok=True,
+            camera_verified_person=True,
+            obstruction_detected=False,
+            frozen_frame_detected=False,
+            lighting_ok=True,
+            faces_detected=1,
+            face_status="one_face",
+            head_pose="facing_screen",
+            gaze_status="center",
+        )
+
+    monkeypatch.setattr(proctoring_service, "_run_cv_analysis", _fake_cv_ok)
+    cam_chk = await client.post(
+        "/api/v1/proctoring/camera-check",
+        headers=hdr,
+        json={"frame_base64": "A" * 120},
+    )
+    assert cam_chk.status_code == 200
+    cam_token = cam_chk.json()["camera_check_token"]
+    assert cam_token
+
+    start = await client.post(
+        "/api/v1/exams/start",
+        headers=hdr,
+        json={
+            "assessment_id": hist_tpl["id"],
+            "category": hist_tpl["category"],
+            "difficulty": "mixed",
+            "question_count": hist_tpl["question_count"],
+            "duration_minutes": hist_tpl["duration_minutes"],
+            "exam_mode": "standard",
+            "proctoring_consent": True,
+            "webcam_enabled": True,
+            "camera_check_token": cam_token,
+        },
+    )
     assert start.status_code == 200
     sess = start.json()
     assert {q["subcategory"] for q in sess["questions"]}.issubset({"History", "Geography", "Art and Culture"})
 
-    # Finish exam & complete one of the new personality inventories
+    # Finish exam & confirm /history/me never exposes question_breakdown answer keys
     await client.post(f"/api/v1/exams/{sess['session_id']}/submit", headers=hdr, json={"auto_submitted": False})
+    hist = await client.get("/api/v1/exams/history/me", headers=hdr)
+    assert hist.status_code == 200
+    assert hist.json()["items"]
+    assert "question_breakdown" not in hist.json()["items"][0]
 
     p_start = await client.post("/api/v1/personality/start", headers=hdr, json={"assessment_type": "learning_style"})
     assert p_start.status_code == 200
     psess = p_start.json()
+    assert len(psess["items"]) == 12
     for item in psess["items"]:
         await client.put(
             f"/api/v1/personality/{psess['session_id']}/responses",
@@ -240,8 +294,93 @@ async def test_expanded_assessments_subcategories_and_dashboard_analytics(client
     djson = dash.json()
     assert djson["total_knowledge_exams"] == 1
     assert djson["total_personality_profiles"] == 1
-    assert len(djson["featured_exams"]) >= 10
+    assert len(djson["featured_exams"]) >= 12
     assert len(djson["featured_personality"]) == 12
     assert len(djson["recent_personality_history"]) == 1
     assert len(djson["difficulty_breakdown"]) >= 1
     assert len(djson["milestone_progress"]) == 4
+
+
+@pytest.mark.asyncio
+async def test_seven_point_personality_and_shared_exam_links(client):
+    creator_tokens = await _register_and_verify(client, "sharecreator@example.com")
+    c_hdr = {"Authorization": f"Bearer {creator_tokens['access_token']}"}
+    candidate_tokens = await _register_and_verify(client, "sharecandidate@example.com")
+    u_hdr = {"Authorization": f"Bearer {candidate_tokens['access_token']}"}
+
+    # 7-point personality spectrum scoring & duplicate submit protection
+    p7 = await client.post(
+        "/api/v1/personality/start",
+        headers=c_hdr,
+        json={"assessment_type": "big_five", "scale_points": 7},
+    )
+    assert p7.status_code == 200
+    p7_sess = p7.json()
+    assert p7_sess["scale_points"] == 7
+    assert len(p7_sess["items"]) == 12
+    for item in p7_sess["items"]:
+        assert "reverse_scored" not in item
+        put_r = await client.put(
+            f"/api/v1/personality/{p7_sess['session_id']}/responses",
+            headers=c_hdr,
+            json={"item_id": item["item_id"], "likert_value": 6, "context_tag": "consistent", "flagged": False},
+        )
+        assert put_r.status_code == 200
+    sub7 = await client.post(f"/api/v1/personality/{p7_sess['session_id']}/submit", headers=c_hdr)
+    assert sub7.status_code == 200
+    traits = sub7.json()["trait_scores"]
+    assert len(traits) == 5
+    assert all(0.0 <= t["score"] <= 100.0 for t in traits)
+    dup_sub7 = await client.post(f"/api/v1/personality/{p7_sess['session_id']}/submit", headers=c_hdr)
+    assert dup_sub7.status_code == 200
+    assert dup_sub7.json()["profile_id"] == sub7.json()["profile_id"]
+
+    # Picker returns questions without answer keys
+    picker = await client.get("/api/v1/shares/questions/picker?page_size=5", headers=c_hdr)
+    assert picker.status_code == 200
+    p_items = picker.json()["items"]
+    assert len(p_items) >= 3
+    assert "correct_answer" not in p_items[0]
+    assert "explanation" not in p_items[0]
+
+    # Create shareable question-bundle invite link
+    share_res = await client.post(
+        "/api/v1/shares/",
+        headers=c_hdr,
+        json={
+            "target_kind": "question_set",
+            "title": "Team Screening Science & IQ Pack",
+            "description": "Hand-picked screening questions.",
+            "question_ids": [q["id"] for q in p_items[:3]],
+            "duration_minutes": 10,
+            "exam_mode": "practice",
+            "expires_in_days": 7,
+        },
+    )
+    assert share_res.status_code == 200
+    code = share_res.json()["share_code"]
+
+    # Public preview works without auth and never leaks answers
+    preview = await client.get(f"/api/v1/shares/{code}")
+    assert preview.status_code == 200
+    assert preview.json()["title"] == "Team Screening Science & IQ Pack"
+    assert preview.json()["question_count"] == 3
+    assert "question_ids" not in preview.json()
+
+    # Candidate launches shared exam using share_code
+    shared_start = await client.post(
+        "/api/v1/exams/start",
+        headers=u_hdr,
+        json={
+            "share_code": code,
+            "category": "general_knowledge",
+            "difficulty": "mixed",
+            "question_count": 3,
+            "duration_minutes": 10,
+            "exam_mode": "practice",
+            "proctoring_consent": True,
+        },
+    )
+    assert shared_start.status_code == 200
+    assert shared_start.json()["total_questions"] == 3
+    assert "correct_answer" not in shared_start.json()["questions"][0]

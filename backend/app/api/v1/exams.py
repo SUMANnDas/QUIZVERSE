@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, Response
 
-from app.api.deps import default_rate_limit, get_current_user
+from app.api.deps import default_rate_limit, get_current_user, proctor_rate_limit
 from app.core.database import get_database
 from app.repositories.base import paginate_collection
 from app.schemas.assessment import (
@@ -37,6 +37,7 @@ async def get_my_exam_history(
         page=page,
         page_size=page_size,
         sort=[("submitted_at", -1)],
+        projection={"question_breakdown": 0},
     )
 
 
@@ -45,7 +46,7 @@ async def get_exam_session(session_id: str, user: dict = Depends(get_current_use
     return await exam_service.get_exam_session_state(session_id, user)
 
 
-@router.put("/{session_id}/answers", response_model=SaveAnswerResponse)
+@router.put("/{session_id}/answers", response_model=SaveAnswerResponse, dependencies=[Depends(proctor_rate_limit)])
 async def save_answer(
     session_id: str,
     payload: SaveAnswerRequest,
@@ -54,7 +55,7 @@ async def save_answer(
     return await exam_service.save_exam_answer(session_id, user, payload)
 
 
-@router.post("/{session_id}/submit", response_model=ExamResultResponse)
+@router.post("/{session_id}/submit", response_model=ExamResultResponse, dependencies=[Depends(default_rate_limit)])
 async def submit_exam(
     session_id: str,
     payload: SubmitExamRequest = SubmitExamRequest(),
@@ -68,7 +69,7 @@ async def get_result(session_id: str, user: dict = Depends(get_current_user)) ->
     return await exam_service.get_exam_result(session_id, user)
 
 
-@router.get("/{session_id}/result/pdf")
+@router.get("/{session_id}/result/pdf", dependencies=[Depends(default_rate_limit)])
 async def download_result_pdf(session_id: str, user: dict = Depends(get_current_user)) -> Response:
     result = await exam_service.get_exam_result(session_id, user)
     pdf_bytes = generate_exam_result_pdf(result, user_name=user["full_name"])

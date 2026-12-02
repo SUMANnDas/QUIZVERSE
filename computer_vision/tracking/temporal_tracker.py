@@ -1,6 +1,7 @@
 """Temporal state tracking and event deduplication for CV proctoring sessions."""
 
 from dataclasses import dataclass, field
+import threading
 import time
 from typing import Dict, List, Optional
 import numpy as np
@@ -16,23 +17,35 @@ class SessionCVState:
     last_face_present: Optional[bool] = None
     prev_gray_thumb: Optional[np.ndarray] = None
     last_event_emit_ts: Dict[str, float] = field(default_factory=dict)
+    last_seen_ts: float = field(default_factory=time.monotonic)
 
 
 class TemporalProctorTracker:
-    """Tracks per-session face transitions, prolonged absences, and deduplicates repetitive alerts."""
+    """Thread-safe tracker for per-session face transitions, prolonged absences, and deduplication."""
 
-    def __init__(self, config: CVConfig, cooldown_seconds: float = 4.0) -> None:
+    def __init__(self, config: CVConfig, cooldown_seconds: float = 4.0, session_ttl_seconds: float = 7200.0) -> None:
         self.config = config
         self.cooldown_seconds = cooldown_seconds
+        self.session_ttl_seconds = session_ttl_seconds
         self._sessions: Dict[str, SessionCVState] = {}
+        self._lock = threading.Lock()
 
     def get_state(self, session_id: str) -> SessionCVState:
-        if session_id not in self._sessions:
-            self._sessions[session_id] = SessionCVState()
-        return self._sessions[session_id]
+        now = time.monotonic()
+        with self._lock:
+            if len(self._sessions) > 1000:
+                stale = [sid for sid, st in self._sessions.items() if now - st.last_seen_ts > self.session_ttl_seconds]
+                for sid in stale:
+                    self._sessions.pop(sid, None)
+            if session_id not in self._sessions:
+                self._sessions[session_id] = SessionCVState(last_seen_ts=now)
+            else:
+                self._sessions[session_id].last_seen_ts = now
+            return self._sessions[session_id]
 
     def clear_session(self, session_id: str) -> None:
-        self._sessions.pop(session_id, None)
+        with self._lock:
+            self._sessions.pop(session_id, None)
 
     def _can_emit(self, state: SessionCVState, event_type: str) -> bool:
         now = time.monotonic()

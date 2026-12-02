@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Eye, Pencil, Plus, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { DashboardLayout } from "../layouts/DashboardLayout";
 import { useToast } from "../context/ToastContext";
-import { ApiError, apiRequest, getAccessToken } from "../services/api";
+import { ApiError, apiRequest } from "../services/api";
 import type { CatalogMetadata, QuestionAdmin } from "../types";
 
 export function AdminQuestionsPage() {
@@ -164,13 +164,14 @@ export function AdminQuestionsPage() {
     const fd = new FormData();
     fd.append("file", uploadFile);
     try {
-      const res = await fetch("/api/v1/admin/questions/import", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${getAccessToken() || ""}` },
-        body: fd,
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.detail || "Import failed");
+      const json = await apiRequest<{ imported_count: number; duplicate_count: number; rejected_count: number }>(
+        "/admin/questions/import",
+        {
+          method: "POST",
+          body: fd,
+          isFormData: true,
+        }
+      );
       pushToast(`Imported ${json.imported_count}, duplicates ${json.duplicate_count}, rejected ${json.rejected_count}`, "success");
       setImportOpen(false);
       queryClient.invalidateQueries({ queryKey: ["admin-questions"] });

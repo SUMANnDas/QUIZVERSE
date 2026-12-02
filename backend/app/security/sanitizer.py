@@ -5,11 +5,11 @@ from typing import Any
 from bson import ObjectId
 
 _DANGEROUS_HTML_RE = re.compile(
-    r"<\s*/?\s*(script|iframe|object|embed|form|meta|link|style)\b[^>]*>",
+    r"<\s*/?\s*(script|iframe|object|embed|form|meta|link|style|svg)\b[^>]*>",
     re.IGNORECASE,
 )
 _EVENT_HANDLER_RE = re.compile(r"\bon\w+\s*=", re.IGNORECASE)
-_JS_URI_RE = re.compile(r"javascript\s*:", re.IGNORECASE)
+_JS_URI_RE = re.compile(r"(javascript|vbscript)\s*:", re.IGNORECASE)
 _CTRL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 
@@ -33,14 +33,36 @@ def assert_no_nosql_injection(payload: Any, path: str = "root") -> Any:
 
 
 def sanitize_text(value: str, max_length: int = 10000) -> str:
-    """Strip control characters and dangerous HTML/script constructs while preserving math operators."""
+    """Strip control characters and dangerous HTML/script constructs iteratively while preserving math operators."""
     if not isinstance(value, str):
         return ""
     cleaned = _CTRL_CHARS_RE.sub("", value)
-    cleaned = _DANGEROUS_HTML_RE.sub("", cleaned)
-    cleaned = _EVENT_HANDLER_RE.sub("", cleaned)
-    cleaned = _JS_URI_RE.sub("", cleaned)
+    for _ in range(5):
+        next_cleaned = _DANGEROUS_HTML_RE.sub("", cleaned)
+        next_cleaned = _EVENT_HANDLER_RE.sub("", next_cleaned)
+        next_cleaned = _JS_URI_RE.sub("", next_cleaned)
+        if next_cleaned == cleaned:
+            break
+        cleaned = next_cleaned
     return cleaned.strip()[:max_length]
+
+
+def is_safe_image_data_url(value: str) -> bool:
+    """Validate that an inline question image uses an allowed base64 image data URI without embedded scripts."""
+    if not isinstance(value, str):
+        return False
+    if not re.match(r"^data:image/(png|jpeg|jpg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=\s]+$", value, re.IGNORECASE):
+        return False
+    lower = value.lower()
+    if "svg+xml" in lower:
+        import base64
+        try:
+            decoded = base64.b64decode(value.split(",", 1)[1]).decode("utf-8", errors="ignore").lower()
+            if "<script" in decoded or "javascript:" in decoded or re.search(r"\bon\w+\s*=", decoded):
+                return False
+        except Exception:
+            return False
+    return True
 
 
 def sanitize_structure(value: Any) -> Any:

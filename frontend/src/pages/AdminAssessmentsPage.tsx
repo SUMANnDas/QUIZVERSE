@@ -11,6 +11,7 @@ export function AdminAssessmentsPage() {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingAssessment, setEditingAssessment] = useState<Assessment | null>(null);
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -19,7 +20,9 @@ export function AdminAssessmentsPage() {
   const [questionCount, setQuestionCount] = useState(15);
   const [durationMinutes, setDurationMinutes] = useState(20);
   const [adaptiveEnabled, setAdaptiveEnabled] = useState(false);
-  const [webcamRequired, setWebcamRequired] = useState(false);
+  const [webcamRequired, setWebcamRequired] = useState(true);
+  const [requireCameraPresence, setRequireCameraPresence] = useState(true);
+  const [audioMonitoringRequired, setAudioMonitoringRequired] = useState(true);
   const [desktopOnly, setDesktopOnly] = useState(false);
   const [easyPct, setEasyPct] = useState(30);
   const [mediumPct, setMediumPct] = useState(40);
@@ -32,6 +35,7 @@ export function AdminAssessmentsPage() {
 
   const openEdit = (a: Assessment) => {
     setEditingId(a.id);
+    setEditingAssessment(a);
     setTitle(a.title);
     setSlug(a.slug);
     setDescription(a.description);
@@ -40,6 +44,10 @@ export function AdminAssessmentsPage() {
     setDurationMinutes(a.duration_minutes);
     setAdaptiveEnabled(a.adaptive_enabled);
     setWebcamRequired(a.proctoring_policy.webcam_required);
+    setRequireCameraPresence(
+      a.proctoring_policy.require_camera_presence ?? a.proctoring_policy.webcam_required
+    );
+    setAudioMonitoringRequired(a.proctoring_policy.audio_monitoring_required ?? true);
     setDesktopOnly(a.proctoring_policy.desktop_only);
     setEasyPct(a.difficulty_distribution.easy);
     setMediumPct(a.difficulty_distribution.medium);
@@ -49,30 +57,42 @@ export function AdminAssessmentsPage() {
 
   const openNew = () => {
     setEditingId(null);
+    setEditingAssessment(null);
     setTitle("");
     setSlug("");
     setDescription("");
+    setWebcamRequired(true);
+    setRequireCameraPresence(true);
+    setAudioMonitoringRequired(true);
     setOpen((v) => !v);
   };
 
   const createMut = useMutation({
     mutationFn: () => {
+      const existingPolicy = editingAssessment?.proctoring_policy;
       const body = {
         title,
         description,
+        subcategories: editingAssessment?.subcategories ?? [],
         question_count: questionCount,
         duration_minutes: durationMinutes,
         adaptive_enabled: adaptiveEnabled,
         difficulty_distribution: { easy: easyPct, medium: mediumPct, hard: hardPct },
         proctoring_policy: {
-          enabled: true,
+          ...(existingPolicy || {}),
+          enabled: existingPolicy?.enabled ?? true,
           webcam_required: webcamRequired,
+          require_camera_presence: webcamRequired ? requireCameraPresence : false,
+          audio_monitoring_required: audioMonitoringRequired,
+          max_audio_warnings: existingPolicy?.max_audio_warnings ?? 2,
           desktop_only: desktopOnly,
-          fullscreen_required: true,
-          max_tab_switches: 5,
-          max_fullscreen_exits: 4,
-          auto_submit_on_high_risk: false,
-          high_risk_threshold: 85,
+          fullscreen_required: existingPolicy?.fullscreen_required ?? true,
+          auto_submit_on_tab_switch: existingPolicy?.auto_submit_on_tab_switch ?? true,
+          max_camera_warnings: existingPolicy?.max_camera_warnings ?? 3,
+          max_tab_switches: existingPolicy?.max_tab_switches ?? 5,
+          max_fullscreen_exits: existingPolicy?.max_fullscreen_exits ?? 4,
+          auto_submit_on_high_risk: existingPolicy?.auto_submit_on_high_risk ?? false,
+          high_risk_threshold: existingPolicy?.high_risk_threshold ?? 85,
         },
       };
       if (editingId) {
@@ -160,6 +180,8 @@ export function AdminAssessmentsPage() {
             <div className="flex flex-wrap gap-5">
               <label className="flex items-center gap-2"><input type="checkbox" checked={adaptiveEnabled} onChange={(e) => setAdaptiveEnabled(e.target.checked)} /> Adaptive Testing</label>
               <label className="flex items-center gap-2"><input type="checkbox" checked={webcamRequired} onChange={(e) => setWebcamRequired(e.target.checked)} /> Webcam Mandatory</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={requireCameraPresence} disabled={!webcamRequired} onChange={(e) => setRequireCameraPresence(e.target.checked)} /> Live Face Presence Lock</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={audioMonitoringRequired} onChange={(e) => setAudioMonitoringRequired(e.target.checked)} /> Background Voice Guard</label>
               <label className="flex items-center gap-2"><input type="checkbox" checked={desktopOnly} onChange={(e) => setDesktopOnly(e.target.checked)} /> Desktop Only</label>
             </div>
             <button type="submit" className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">

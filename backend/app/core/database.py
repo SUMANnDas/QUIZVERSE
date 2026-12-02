@@ -27,6 +27,7 @@ COLLECTIONS = (
     "notifications",
     "question_sources",
     "system_settings",
+    "shared_links",
 )
 
 COLLECTION_VALIDATORS: Dict[str, Dict[str, Any]] = {
@@ -239,6 +240,10 @@ async def ensure_indexes_and_validators(db: AsyncIOMotorDatabase) -> None:
         ],
         "system_settings": [
             IndexModel([("key", ASCENDING)], unique=True, name="uniq_setting_key"),
+        ],
+        "shared_links": [
+            IndexModel([("share_code", ASCENDING)], unique=True, name="uniq_share_code"),
+            IndexModel([("created_by", ASCENDING), ("created_at", DESCENDING)], name="idx_share_creator"),
         ],
     }
 

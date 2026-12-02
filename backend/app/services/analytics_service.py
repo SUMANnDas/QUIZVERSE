@@ -4,6 +4,7 @@ from typing import Any, Dict, List
 from app.core.database import get_database
 from app.repositories.base import serialize_doc
 from app.schemas.common import PERSONALITY_ASSESSMENT_TYPES
+from app.services.personality_service import PERSONALITY_BANKS
 
 
 async def get_user_dashboard_analytics(user_id: str) -> Dict[str, Any]:
@@ -188,7 +189,7 @@ async def get_user_dashboard_analytics(user_id: str) -> Dict[str, Any]:
             "title": pt["title"],
             "description": pt["description"],
             "dimensions": pt["dimensions"],
-            "item_count": 10,
+            "item_count": len(PERSONALITY_BANKS.get(pt["slug"], [])),
             "completed_count": pers_completed_counts.get(pt["slug"], 0),
         }
         for pt in PERSONALITY_ASSESSMENT_TYPES

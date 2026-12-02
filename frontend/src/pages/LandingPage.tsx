@@ -70,7 +70,7 @@ export function LandingPage() {
             >
               <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
                 <ShieldCheck className="h-3.5 w-3.5 text-blue-700" />
-                Server-Authoritative Timing · OpenCV Telemetry · 21 Cognitive Domains
+                Server-Authoritative Timing · Mandatory Camera &amp; Voice Guard · Shareable Links
               </div>
               <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-[42px] lg:leading-[1.15]">
                 Precision Knowledge, IQ &amp; Personality Assessments Built for Trust
@@ -121,13 +121,13 @@ export function LandingPage() {
                   </div>
                   <div className="rounded-xl border border-slate-200 bg-white p-3.5">
                     <Camera className="h-4 w-4 text-blue-700 mb-1.5" />
-                    <p className="font-semibold text-slate-900">CV Proctoring</p>
-                    <p className="text-xs text-slate-500 mt-0.5">Consent-first MediaPipe &amp; risk scoring</p>
+                    <p className="font-semibold text-slate-900">Camera &amp; Voice Guard</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Live face-presence lock &amp; speech detection</p>
                   </div>
                   <div className="rounded-xl border border-slate-200 bg-white p-3.5">
                     <BarChart2 className="h-4 w-4 text-blue-700 mb-1.5" />
-                    <p className="font-semibold text-slate-900">PDF Scorecards</p>
-                    <p className="text-xs text-slate-500 mt-0.5">Radar profiles &amp; topic breakdowns</p>
+                    <p className="font-semibold text-slate-900">Share Links &amp; PDFs</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Invite links, radar profiles &amp; exports</p>
                   </div>
                 </div>
               </div>
@@ -141,7 +141,7 @@ export function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
             {[
-              { label: "Verified Seed Questions", value: stats ? `${stats.verified_questions}+` : "189+" },
+              { label: "Verified Seed Questions", value: stats ? `${stats.verified_questions}+` : "273+" },
               { label: "Knowledge & IQ Domains", value: stats ? String(stats.subcategories_count) : "21" },
               { label: "Personality Frameworks", value: stats ? String(stats.personality_frameworks) : "12" },
               { label: "Completed Assessments", value: stats ? String(stats.assessments_completed) : "Live" },
@@ -198,7 +198,7 @@ export function LandingPage() {
               </div>
               <h3 className="mt-4 text-xl font-semibold text-slate-900">2. Personality &amp; Behavioral Assessment</h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Twelve structured 5-point Likert self-reflection modules—spanning Big Five, Work Style, Leadership,
+                Twelve structured 7-point &amp; 5-point Likert self-reflection modules—spanning Big Five, Work Style, Leadership,
                 Communication, Decision-Making, Emotional Intelligence, Career Interest, Teamwork, Learning Preference,
                 Stress Resilience, Creativity, and Conflict Negotiation.
               </p>

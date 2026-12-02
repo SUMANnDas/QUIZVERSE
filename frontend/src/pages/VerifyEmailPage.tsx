@@ -51,6 +51,11 @@ export function VerifyEmailPage() {
               <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
               <h1 className="text-xl font-bold text-slate-900">Email Verified</h1>
               <p className="text-sm text-slate-600">{message}</p>
+              {sessionStorage.getItem("qv_pending_invite") && (
+                <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-900">
+                  Sign in below to return directly to your shared examination invite.
+                </p>
+              )}
               <Link
                 to="/login"
                 className="inline-block rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"

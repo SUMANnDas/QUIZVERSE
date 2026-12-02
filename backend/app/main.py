@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import admin, analytics, assessments, auth, exams, notifications, personality, proctoring, ws
+from app.api.v1 import admin, analytics, assessments, auth, exams, notifications, personality, proctoring, shares, ws
 from app.core.config import get_settings
 from app.core.database import close_mongo_connection, connect_to_mongo
 from app.core.logging import configure_logging, get_logger
@@ -41,6 +41,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    app.add_middleware(RequestGuardMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,
@@ -48,7 +49,6 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-CSRF-Token", "X-Request-ID"],
     )
-    app.add_middleware(RequestGuardMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
 
     @app.exception_handler(Exception)
@@ -71,6 +71,7 @@ def create_app() -> FastAPI:
     app.include_router(analytics.router, prefix=prefix)
     app.include_router(notifications.router, prefix=prefix)
     app.include_router(admin.router, prefix=prefix)
+    app.include_router(shares.router, prefix=prefix)
     app.include_router(ws.router, prefix=prefix)
 
     return app

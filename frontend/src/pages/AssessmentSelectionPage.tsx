@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowRight, Brain, CheckCircle2, Clock, Compass, Search, Shield, Sliders } from "lucide-react";
+import { ArrowRight, Brain, CheckCircle2, Clock, Compass, Search, Share2, Shield, Sliders } from "lucide-react";
 import { DashboardLayout } from "../layouts/DashboardLayout";
+import { ShareExamModal, type SharePrefill } from "../components/ShareExamModal";
 import { useToast } from "../context/ToastContext";
 import { ApiError, apiRequest } from "../services/api";
 import type { Assessment, CatalogMetadata, PersonalitySession } from "../types";
@@ -13,6 +14,9 @@ export function AssessmentSelectionPage() {
   const [filterCat, setFilterCat] = useState<"all" | "general_knowledge" | "iq_reasoning" | "personality">("all");
   const [modeFilter, setModeFilter] = useState<"all" | "adaptive" | "standard">("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [scalePoints, setScalePoints] = useState<5 | 7>(7);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [sharePrefill, setSharePrefill] = useState<SharePrefill | null>(null);
 
   const { data: catalog } = useQuery({
     queryKey: ["catalog"],
@@ -41,7 +45,7 @@ export function AssessmentSelectionPage() {
     mutationFn: (slug: string) =>
       apiRequest<PersonalitySession>("/personality/start", {
         method: "POST",
-        body: JSON.stringify({ assessment_type: slug }),
+        body: JSON.stringify({ assessment_type: slug, scale_points: scalePoints }),
       }),
     onSuccess: (session) => {
       navigate(`/personality/${session.session_id}`, { state: { session } });
@@ -89,14 +93,27 @@ export function AssessmentSelectionPage() {
               Select a domain-focused GK or IQ exam, build a custom session, or complete a behavioral reflection inventory.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate("/configure-exam")}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
-          >
-            <Sliders className="h-4 w-4" />
-            Custom Exam Builder
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSharePrefill(null);
+                setShareModalOpen(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            >
+              <Share2 className="h-4 w-4" />
+              Share Exam Link
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/configure-exam")}
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+            >
+              <Sliders className="h-4 w-4" />
+              Custom Exam Builder
+            </button>
+          </div>
         </div>
 
         {/* Search & Filters */}
@@ -213,30 +230,54 @@ export function AssessmentSelectionPage() {
                           <Shield className="h-3.5 w-3.5" /> {a.proctoring_policy.webcam_required ? "Webcam Proctored" : "Browser Guard"}
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          navigate("/pre-exam", {
-                            state: {
-                              config: {
-                                assessment_id: a.id,
-                                assessment_title: a.title,
-                                category: a.category,
-                                subcategories: a.subcategories,
-                                difficulty: a.default_difficulty,
-                                question_count: a.question_count,
-                                duration_minutes: a.duration_minutes,
-                                exam_mode: a.adaptive_enabled ? "adaptive" : "standard",
-                                proctoring_policy: a.proctoring_policy,
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate("/pre-exam", {
+                              state: {
+                                config: {
+                                  assessment_id: a.id,
+                                  assessment_title: a.title,
+                                  category: a.category,
+                                  subcategories: a.subcategories,
+                                  difficulty: a.default_difficulty,
+                                  question_count: a.question_count,
+                                  duration_minutes: a.duration_minutes,
+                                  exam_mode: a.adaptive_enabled ? "adaptive" : "standard",
+                                  proctoring_policy: a.proctoring_policy,
+                                },
                               },
-                            },
-                          })
-                        }
-                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-                      >
-                        Continue to Pre-Exam Check
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
+                            })
+                          }
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                        >
+                          Continue to Pre-Exam Check
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Share invite link"
+                          onClick={() => {
+                            setSharePrefill({
+                              target_kind: "assessment_template",
+                              title: a.title,
+                              description: a.description,
+                              assessment_id: a.id,
+                              category: a.category === "iq_reasoning" ? "iq_reasoning" : "general_knowledge",
+                              subcategories: a.subcategories,
+                              difficulty: a.default_difficulty,
+                              question_count: a.question_count,
+                              duration_minutes: a.duration_minutes,
+                              exam_mode: a.adaptive_enabled ? "adaptive" : "standard",
+                            });
+                            setShareModalOpen(true);
+                          }}
+                          className="inline-flex items-center justify-center rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -248,13 +289,35 @@ export function AssessmentSelectionPage() {
         {/* Personality Frameworks */}
         {showPersonality && (
           <section className="space-y-3 pt-2">
-            <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
-                Personality &amp; Behavioral Self-Assessments ({personalityList.length})
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Non-clinical 5-point Likert reflection inventories normalized on a 0–100 scale with downloadable PDF reports.
-              </p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  Personality &amp; Behavioral Self-Assessments ({personalityList.length})
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Non-clinical {scalePoints}-point Likert reflection inventories normalized on a 0–100 scale with downloadable PDF reports.
+                </p>
+              </div>
+              <div className="inline-flex items-center rounded-lg border border-slate-300 bg-slate-900 p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setScalePoints(7)}
+                  className={`rounded-md px-3 py-1 font-semibold transition-colors ${
+                    scalePoints === 7 ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  7-Point Spectrum
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScalePoints(5)}
+                  className={`rounded-md px-3 py-1 font-semibold transition-colors ${
+                    scalePoints === 5 ? "bg-blue-600 text-white" : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  5-Point Classic
+                </button>
+              </div>
             </div>
             {personalityList.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
@@ -293,14 +356,34 @@ export function AssessmentSelectionPage() {
                           )}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        disabled={startPersonalityMut.isPending}
-                        onClick={() => startPersonalityMut.mutate(p.slug)}
-                        className="mt-4 w-full rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                      >
-                        Start Inventory ({p.item_count} statements)
-                      </button>
+                      <div className="mt-4 flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={startPersonalityMut.isPending}
+                          onClick={() => startPersonalityMut.mutate(p.slug)}
+                          className="flex-1 rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800 shadow-sm disabled:opacity-60"
+                        >
+                          Start Inventory ({p.item_count} statements)
+                        </button>
+                        <button
+                          type="button"
+                          title="Share personality inventory"
+                          onClick={() => {
+                            setSharePrefill({
+                              target_kind: "personality",
+                              title: p.title,
+                              description: p.description,
+                              personality_type: p.slug,
+                              scale_points: scalePoints,
+                              category: "personality",
+                            });
+                            setShareModalOpen(true);
+                          }}
+                          className="inline-flex items-center justify-center rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -309,6 +392,11 @@ export function AssessmentSelectionPage() {
           </section>
         )}
       </div>
+      <ShareExamModal
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        prefill={sharePrefill}
+      />
     </DashboardLayout>
   );
 }

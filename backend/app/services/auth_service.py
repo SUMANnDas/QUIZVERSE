@@ -92,14 +92,16 @@ async def register_user(payload: RegisterRequest, ip_address: Optional[str] = No
 
     email_sent_ok = True
     if requires_verif:
-        verify_url = f"{settings.FRONTEND_URL}/verify-email?token={raw_verify_token}"
+        import html as html_lib
+        safe_name = html_lib.escape(full_name)
+        safe_url = html_lib.escape(verify_url := f"{settings.FRONTEND_URL}/verify-email?token={raw_verify_token}", quote=True)
         body_html = (
             f"<div style='font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;'>"
             f"<h2 style='color:#0f172a;margin:0 0 12px;'>Verify your QUIZVERSE email</h2>"
-            f"<p style='color:#334155;font-size:14px;line-height:1.6;'>Hello {full_name},</p>"
+            f"<p style='color:#334155;font-size:14px;line-height:1.6;'>Hello {safe_name},</p>"
             f"<p style='color:#334155;font-size:14px;line-height:1.6;'>Click the button below to verify your email address and activate your QUIZVERSE account (valid for 24 hours):</p>"
-            f"<p style='margin:24px 0;'><a href='{verify_url}' style='background:#1d4ed8;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;'>Verify Email Address</a></p>"
-            f"<p style='color:#64748b;font-size:12px;'>Or copy this link: {verify_url}</p>"
+            f"<p style='margin:24px 0;'><a href='{safe_url}' style='background:#1d4ed8;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;'>Verify Email Address</a></p>"
+            f"<p style='color:#64748b;font-size:12px;'>Or copy this link: {safe_url}</p>"
             f"<p style='color:#64748b;font-size:12px;'>Verification token: <code>{raw_verify_token}</code></p>"
             f"</div>"
         )
@@ -298,10 +300,17 @@ async def authenticate_user(
             )
 
     if not verify_password(payload.password, user["password_hash"]):
-        attempts = int(user.get("failed_login_attempts", 0)) + 1
-        update_fields: Dict[str, Any] = {"failed_login_attempts": attempts, "updated_at": now}
+        updated_user = await db["users"].find_one_and_update(
+            {"_id": user["_id"]},
+            {"$inc": {"failed_login_attempts": 1}, "$set": {"updated_at": now}},
+            return_document=True,
+        )
+        attempts = int((updated_user or {}).get("failed_login_attempts", 1))
         if attempts >= settings.MAX_FAILED_LOGIN_ATTEMPTS:
-            update_fields["locked_until"] = now + timedelta(minutes=settings.ACCOUNT_LOCKOUT_MINUTES)
+            await db["users"].update_one(
+                {"_id": user["_id"]},
+                {"$set": {"locked_until": now + timedelta(minutes=settings.ACCOUNT_LOCKOUT_MINUTES)}},
+            )
             await record_audit_log(
                 actor_id=str(user["_id"]),
                 actor_email=email,
@@ -311,7 +320,6 @@ async def authenticate_user(
                 details={"failed_attempts": attempts},
                 ip_address=ip_address,
             )
-        await db["users"].update_one({"_id": user["_id"]}, {"$set": update_fields})
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
 
     if settings.REQUIRE_EMAIL_VERIFICATION and not user.get("email_verified", False):
@@ -355,28 +363,31 @@ async def rotate_refresh_token(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
 
     token_digest = hash_token(raw_refresh_token)
-    stored = await db["refresh_tokens"].find_one({"token_hash": token_digest})
+    stored = await db["refresh_tokens"].find_one_and_update(
+        {"token_hash": token_digest, "revoked": False},
+        {"$set": {"revoked": True, "rotated_at": datetime.now(timezone.utc)}},
+    )
     if not stored:
+        existing_tok = await db["refresh_tokens"].find_one({"token_hash": token_digest})
+        if existing_tok and existing_tok.get("revoked"):
+            # Reuse detection: invalidate the entire token family immediately
+            await db["refresh_tokens"].update_many(
+                {"family_id": existing_tok["family_id"]},
+                {"$set": {"revoked": True}},
+            )
+            await record_audit_log(
+                actor_id=existing_tok["user_id"],
+                actor_email="unknown",
+                action="refresh_token_reuse_detected",
+                target_type="refresh_family",
+                target_id=existing_tok["family_id"],
+                ip_address=ip_address,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Refresh token reuse detected. Session family has been revoked for security.",
+            )
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh session not recognized")
-
-    if stored.get("revoked"):
-        # Reuse detection: invalidate the entire token family immediately
-        await db["refresh_tokens"].update_many(
-            {"family_id": stored["family_id"]},
-            {"$set": {"revoked": True}},
-        )
-        await record_audit_log(
-            actor_id=stored["user_id"],
-            actor_email="unknown",
-            action="refresh_token_reuse_detected",
-            target_type="refresh_family",
-            target_id=stored["family_id"],
-            ip_address=ip_address,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Refresh token reuse detected. Session family has been revoked for security.",
-        )
 
     user = await db["users"].find_one({"_id": ObjectId(claims["sub"])})
     if not user or user.get("status") == "suspended":
@@ -390,7 +401,7 @@ async def rotate_refresh_token(
     )
     await db["refresh_tokens"].update_one(
         {"_id": stored["_id"]},
-        {"$set": {"revoked": True, "replaced_by": hash_token(token_resp.refresh_token)}},
+        {"$set": {"replaced_by": hash_token(token_resp.refresh_token)}},
     )
     return token_resp
 

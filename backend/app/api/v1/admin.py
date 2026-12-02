@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 
 from app.api.deps import require_admin
+from app.core.config import get_settings
 from app.core.database import get_database
 from app.middleware.security import client_ip
 from app.repositories.base import oid, paginate_collection, serialize_doc
@@ -20,7 +21,7 @@ from app.schemas.question import (
     QuestionUpdate,
     QuestionValidationAction,
 )
-from app.security.sanitizer import escape_regex_query
+from app.security.sanitizer import UnsafeInputError, assert_no_nosql_injection, escape_regex_query
 from app.services import analytics_service, proctoring_service, question_service
 from app.services.audit_service import record_audit_log
 
@@ -105,6 +106,7 @@ async def update_user_role(
     res = await db["users"].update_one({"_id": u_oid}, {"$set": {"role": payload.role, "updated_at": datetime.now(timezone.utc)}})
     if res.matched_count == 0:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    await db["refresh_tokens"].update_many({"user_id": user_id}, {"$set": {"revoked": True}})
     await record_audit_log(
         actor_id=str(admin_user["_id"]),
         actor_email=admin_user["email"],
@@ -237,18 +239,25 @@ async def admin_import_questions(
     file: Optional[UploadFile] = File(default=None),
     admin_user: dict = Depends(require_admin),
 ) -> QuestionImportResult:
+    settings = get_settings()
     records: List[Dict[str, Any]] = []
     source_label = "admin_import"
 
     if file is not None:
-        raw_bytes = await file.read()
+        raw_bytes = await file.read(settings.MAX_UPLOAD_BYTES + 1)
+        if len(raw_bytes) > settings.MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Uploaded file exceeds max upload limit")
         text = raw_bytes.decode("utf-8", errors="replace")
         filename = (file.filename or "").lower()
         if filename.endswith(".csv"):
             records = question_service.parse_csv_questions(text)
             source_label = "csv_upload"
         else:
-            parsed = json.loads(text)
+            try:
+                parsed = json.loads(text)
+                assert_no_nosql_injection(parsed)
+            except (json.JSONDecodeError, UnsafeInputError) as exc:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid uploaded JSON dataset: {exc}") from exc
             records = parsed if isinstance(parsed, list) else parsed.get("questions", [])
             source_label = "json_upload"
     else:

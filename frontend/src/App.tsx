@@ -24,6 +24,7 @@ import { AdminUsersPage } from "./pages/AdminUsersPage";
 import { AdminAssessmentsPage } from "./pages/AdminAssessmentsPage";
 import { AdminLiveProctoringPage } from "./pages/AdminLiveProctoringPage";
 import { AdminSettingsPage } from "./pages/AdminSettingsPage";
+import { SharedExamInvitePage } from "./pages/SharedExamInvitePage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,6 +42,7 @@ export function AppRoutes() {
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/forgot-password" element={<ForgotResetPasswordPage mode="forgot" />} />
       <Route path="/reset-password" element={<ForgotResetPasswordPage mode="reset" />} />
+      <Route path="/invite/:shareCode" element={<SharedExamInvitePage />} />
 
       {/* Authenticated Learner Routes */}
       <Route path="/dashboard" element={<ProtectedRoute><UserDashboardPage /></ProtectedRoute>} />

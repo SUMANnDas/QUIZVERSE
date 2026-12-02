@@ -1,11 +1,12 @@
 """Authentication, registration, verification, password reset, and session endpoints."""
 
-from typing import List
-from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response, status
+from typing import List, Optional
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response, status
 
 from app.api.deps import auth_rate_limit, enforce_cookie_csrf, get_current_user
 from app.core.config import get_settings
 from app.middleware.security import client_ip
+from app.security.jwt_tokens import create_ws_ticket
 from app.schemas.auth import (
     AuthTokenResponse,
     ChangePasswordRequest,
@@ -108,11 +109,25 @@ async def logout(
     payload: LogoutRequest = Body(default_factory=LogoutRequest),
     user: dict = Depends(get_current_user),
 ) -> MessageResponse:
+    settings = get_settings()
     raw_token = payload.refresh_token or request.cookies.get("qv_refresh_token")
     await auth_service.logout_user(str(user["_id"]), raw_refresh_token=raw_token, all_sessions=payload.all_sessions)
-    response.delete_cookie("qv_refresh_token", path="/api/v1/auth")
-    response.delete_cookie("qv_csrf_token", path="/")
+    response.delete_cookie("qv_refresh_token", path="/api/v1/auth", secure=settings.COOKIE_SECURE, samesite=settings.COOKIE_SAMESITE)
+    response.delete_cookie("qv_csrf_token", path="/", secure=settings.COOKIE_SECURE, samesite=settings.COOKIE_SAMESITE)
     return MessageResponse(message="Logged out successfully")
+
+
+@router.post("/ws-ticket")
+async def issue_ws_ticket(
+    purpose: str = Query(default="admin_proctoring"),
+    target_id: str = Query(default=""),
+    user: dict = Depends(get_current_user),
+) -> dict:
+    if purpose == "admin_proctoring" and user.get("role") != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrator role required")
+    if purpose not in {"admin_proctoring", "session_proctoring"}:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported WebSocket ticket purpose")
+    return {"ticket": create_ws_ticket(str(user["_id"]), user.get("role", "user"), purpose, target_id)}
 
 
 @router.post("/forgot-password", dependencies=[Depends(auth_rate_limit)])
@@ -136,7 +151,7 @@ async def update_me(payload: ProfileUpdateRequest, user: dict = Depends(get_curr
     return await auth_service.update_user_profile(user, payload)
 
 
-@router.post("/change-password", response_model=MessageResponse)
+@router.post("/change-password", response_model=MessageResponse, dependencies=[Depends(auth_rate_limit)])
 async def change_password(payload: ChangePasswordRequest, user: dict = Depends(get_current_user)) -> MessageResponse:
     res = await auth_service.change_user_password(user, payload)
     return MessageResponse(**res)

@@ -5792,5 +5792,2508 @@
     "source": "curated_seed_bank",
     "image_data_url": null,
     "validation_status": "verified"
+  },
+  {
+    "statement": "Which independent constitutional body conducts elections to the Parliament, State Legislatures, President, and Vice-President of India?",
+    "category": "general_knowledge",
+    "subcategory": "Indian General Knowledge",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Election Commission of India"
+      },
+      {
+        "id": "b",
+        "text": "NITI Aayog"
+      },
+      {
+        "id": "c",
+        "text": "Finance Commission"
+      },
+      {
+        "id": "d",
+        "text": "Comptroller and Auditor General"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Article 324 vests superintendence and direction of national elections in the Election Commission of India.",
+    "tags": [
+      "indian-general-knowledge",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which narrow strait separates the southeastern coast of Tamil Nadu in India from northern Sri Lanka?",
+    "category": "general_knowledge",
+    "subcategory": "Indian General Knowledge",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Malacca Strait"
+      },
+      {
+        "id": "b",
+        "text": "Palk Strait"
+      },
+      {
+        "id": "c",
+        "text": "Strait of Hormuz"
+      },
+      {
+        "id": "d",
+        "text": "Sunda Strait"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "The Palk Strait connects the Bay of Bengal with Palk Bay between India and Sri Lanka.",
+    "tags": [
+      "indian-general-knowledge",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Select ALL UNESCO World Heritage 'Mountain Railways of India' listed below.",
+    "category": "general_knowledge",
+    "subcategory": "Indian General Knowledge",
+    "difficulty": "medium",
+    "question_type": "multiple_select",
+    "options": [
+      {
+        "id": "a",
+        "text": "Darjeeling Himalayan Railway"
+      },
+      {
+        "id": "b",
+        "text": "Nilgiri Mountain Railway"
+      },
+      {
+        "id": "c",
+        "text": "Trans-Siberian Railway"
+      },
+      {
+        "id": "d",
+        "text": "Kalka-Shimla Railway"
+      }
+    ],
+    "correct_answer": [
+      "a",
+      "b",
+      "d"
+    ],
+    "numerical_tolerance": 0.01,
+    "explanation": "The Mountain Railways of India UNESCO site includes Darjeeling, Nilgiri, and Kalka-Shimla lines.",
+    "tags": [
+      "indian-general-knowledge",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "How many Fundamental Duties are listed under Article 51A of the Constitution of India?",
+    "category": "general_knowledge",
+    "subcategory": "Indian General Knowledge",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 11,
+    "numerical_tolerance": 0.01,
+    "explanation": "Ten duties were added in 1976 via the 42nd Amendment and the eleventh was added in 2002 via the 86th Amendment.",
+    "tags": [
+      "indian-general-knowledge",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which major city sits on both Europe and Asia divided by the Bosphorus Strait?",
+    "category": "general_knowledge",
+    "subcategory": "World General Knowledge",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Athens"
+      },
+      {
+        "id": "b",
+        "text": "Sofia"
+      },
+      {
+        "id": "c",
+        "text": "Istanbul"
+      },
+      {
+        "id": "d",
+        "text": "Bucharest"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Istanbul straddles the Bosphorus Strait across European Thrace and Asian Anatolia.",
+    "tags": [
+      "world-general-knowledge",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Mount Kilimanjaro, Africa's highest mountain peak, is located in South America.",
+    "category": "general_knowledge",
+    "subcategory": "World General Knowledge",
+    "difficulty": "easy",
+    "question_type": "true_false",
+    "options": [
+      {
+        "id": "true",
+        "text": "True"
+      },
+      {
+        "id": "false",
+        "text": "False"
+      }
+    ],
+    "correct_answer": "false",
+    "numerical_tolerance": 0.01,
+    "explanation": "Mount Kilimanjaro stands in northeastern Tanzania in East Africa.",
+    "tags": [
+      "world-general-knowledge",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which Arctic territory is the world's largest non-continental island by surface area?",
+    "category": "general_knowledge",
+    "subcategory": "World General Knowledge",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Greenland"
+      },
+      {
+        "id": "b",
+        "text": "Madagascar"
+      },
+      {
+        "id": "c",
+        "text": "Borneo"
+      },
+      {
+        "id": "d",
+        "text": "Sumatra"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Greenland spans roughly 2.16 million sq km, making it Earth's largest non-continental island.",
+    "tags": [
+      "world-general-knowledge",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which landmark 1987 international environmental treaty phased out production of ozone-depleting CFC chemicals?",
+    "category": "general_knowledge",
+    "subcategory": "World General Knowledge",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Kyoto Protocol"
+      },
+      {
+        "id": "b",
+        "text": "Montreal Protocol"
+      },
+      {
+        "id": "c",
+        "text": "Basel Convention"
+      },
+      {
+        "id": "d",
+        "text": "Stockholm Charter"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Signed in 1987, the Montreal Protocol successfully curbed ozone-depleting substances globally.",
+    "tags": [
+      "world-general-knowledge",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which 18th-century Scottish engineer's separate-condenser steam engine transformed Industrial Revolution manufacturing?",
+    "category": "general_knowledge",
+    "subcategory": "History",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "James Watt"
+      },
+      {
+        "id": "b",
+        "text": "Isaac Newton"
+      },
+      {
+        "id": "c",
+        "text": "Michael Faraday"
+      },
+      {
+        "id": "d",
+        "text": "Charles Babbage"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "James Watt's separate condenser vastly boosted thermal efficiency over earlier Newcomen engines.",
+    "tags": [
+      "history",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Who authored the ancient Indian treatise on statecraft, diplomacy, and economics titled 'Arthashastra'?",
+    "category": "general_knowledge",
+    "subcategory": "History",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Kalidasa"
+      },
+      {
+        "id": "b",
+        "text": "Kautilya (Chanakya)"
+      },
+      {
+        "id": "c",
+        "text": "Patanjali"
+      },
+      {
+        "id": "d",
+        "text": "Aryabhata"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Kautilya (Chanakya) compiled the Arthashastra during the Mauryan era.",
+    "tags": [
+      "history",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In which year did Apollo 11 achieve the first crewed lunar landing?",
+    "category": "general_knowledge",
+    "subcategory": "History",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 1969,
+    "numerical_tolerance": 0.01,
+    "explanation": "Neil Armstrong and Buzz Aldrin landed on the Moon on July 20, 1969.",
+    "tags": [
+      "history",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which Babylonian royal legal code inscribed on a basalt stele around 1750 BCE established early codified penalties?",
+    "category": "general_knowledge",
+    "subcategory": "History",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Code of Hammurabi"
+      },
+      {
+        "id": "b",
+        "text": "Twelve Tables of Rome"
+      },
+      {
+        "id": "c",
+        "text": "Edicts of Justinian"
+      },
+      {
+        "id": "d",
+        "text": "Rosetta Decree"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "The Code of Hammurabi of Babylon preserves 282 ancient laws on carved basalt.",
+    "tags": [
+      "history",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What is the official national capital city of Australia?",
+    "category": "general_knowledge",
+    "subcategory": "Geography",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sydney"
+      },
+      {
+        "id": "b",
+        "text": "Melbourne"
+      },
+      {
+        "id": "c",
+        "text": "Canberra"
+      },
+      {
+        "id": "d",
+        "text": "Perth"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Canberra was selected in 1908 as a planned capital compromise between Sydney and Melbourne.",
+    "tags": [
+      "geography",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which desert along northern Chile's Pacific coast is Earth's driest non-polar desert?",
+    "category": "general_knowledge",
+    "subcategory": "Geography",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Mojave Desert"
+      },
+      {
+        "id": "b",
+        "text": "Atacama Desert"
+      },
+      {
+        "id": "c",
+        "text": "Namib Desert"
+      },
+      {
+        "id": "d",
+        "text": "Patagonian Steppe"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Rain shadows from the Andes and cold Humboldt currents make the Atacama hyper-arid.",
+    "tags": [
+      "geography",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Select ALL countries through which the Danube River flows.",
+    "category": "general_knowledge",
+    "subcategory": "Geography",
+    "difficulty": "hard",
+    "question_type": "multiple_select",
+    "options": [
+      {
+        "id": "a",
+        "text": "Germany"
+      },
+      {
+        "id": "b",
+        "text": "Austria"
+      },
+      {
+        "id": "c",
+        "text": "Spain"
+      },
+      {
+        "id": "d",
+        "text": "Hungary"
+      }
+    ],
+    "correct_answer": [
+      "a",
+      "b",
+      "d"
+    ],
+    "numerical_tolerance": 0.01,
+    "explanation": "The Danube rises in Germany and flows eastward through Austria and Hungary to the Black Sea.",
+    "tags": [
+      "geography",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "At 0 degrees latitude and 0 degrees longitude, in which oceanic gulf do the Equator and Prime Meridian intersect?",
+    "category": "general_knowledge",
+    "subcategory": "Geography",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Gulf of Aden"
+      },
+      {
+        "id": "b",
+        "text": "Gulf of Guinea"
+      },
+      {
+        "id": "c",
+        "text": "Gulf of Carpentaria"
+      },
+      {
+        "id": "d",
+        "text": "Gulf of Tonkin"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Coordinates (0\u00b0N, 0\u00b0E) fall in the Gulf of Guinea off West Africa.",
+    "tags": [
+      "geography",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What is the standard chemical formula for sodium chloride (table salt)?",
+    "category": "general_knowledge",
+    "subcategory": "Science",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "NaCl"
+      },
+      {
+        "id": "b",
+        "text": "KCl"
+      },
+      {
+        "id": "c",
+        "text": "NaOH"
+      },
+      {
+        "id": "d",
+        "text": "CaCO3"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Sodium chloride consists of one Na+ cation per Cl- anion: NaCl.",
+    "tags": [
+      "science",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "On the pH scale at 25 degrees Celsius, pure neutral water has a pH value of what integer?",
+    "category": "general_knowledge",
+    "subcategory": "Science",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 7,
+    "numerical_tolerance": 0.01,
+    "explanation": "Pure water at 25\u00b0C has equal H+ and OH- ion concentrations yielding neutral pH 7.",
+    "tags": [
+      "science",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which blood vessels normally transport oxygenated blood away from the heart toward systemic tissues?",
+    "category": "general_knowledge",
+    "subcategory": "Science",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Veins"
+      },
+      {
+        "id": "b",
+        "text": "Arteries"
+      },
+      {
+        "id": "c",
+        "text": "Lymph ducts"
+      },
+      {
+        "id": "d",
+        "text": "Venules"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Systemic arteries carry high-pressure oxygenated blood pumped out by the left ventricle.",
+    "tags": [
+      "science",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Select ALL phase transitions that are endothermic (absorb thermal energy from surroundings).",
+    "category": "general_knowledge",
+    "subcategory": "Science",
+    "difficulty": "hard",
+    "question_type": "multiple_select",
+    "options": [
+      {
+        "id": "a",
+        "text": "Melting"
+      },
+      {
+        "id": "b",
+        "text": "Vaporization"
+      },
+      {
+        "id": "c",
+        "text": "Freezing"
+      },
+      {
+        "id": "d",
+        "text": "Sublimation"
+      }
+    ],
+    "correct_answer": [
+      "a",
+      "b",
+      "d"
+    ],
+    "numerical_tolerance": 0.01,
+    "explanation": "Melting, vaporization, and sublimation absorb heat; freezing is exothermic.",
+    "tags": [
+      "science",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What does the networking acronym 'DNS' stand for?",
+    "category": "general_knowledge",
+    "subcategory": "Technology",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Domain Name System"
+      },
+      {
+        "id": "b",
+        "text": "Dynamic Node Socket"
+      },
+      {
+        "id": "c",
+        "text": "Distributed Network Store"
+      },
+      {
+        "id": "d",
+        "text": "Data Naming Standard"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "DNS resolves human-readable domain names into IP addresses.",
+    "tags": [
+      "technology",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which distributed version control system was created by Linus Torvalds in 2005?",
+    "category": "general_knowledge",
+    "subcategory": "Technology",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Subversion"
+      },
+      {
+        "id": "b",
+        "text": "Mercurial"
+      },
+      {
+        "id": "c",
+        "text": "Git"
+      },
+      {
+        "id": "d",
+        "text": "Perforce"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Linus Torvalds designed Git to manage Linux kernel development cleanly.",
+    "tags": [
+      "technology",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which standard TCP port number is reserved by IANA for encrypted HTTPS traffic?",
+    "category": "general_knowledge",
+    "subcategory": "Technology",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 443,
+    "numerical_tolerance": 0.01,
+    "explanation": "HTTP defaults to port 80 whereas TLS-secured HTTPS defaults to port 443.",
+    "tags": [
+      "technology",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which HTTP security response header instructs browsers which script, style, and frame sources are permitted, mitigating XSS?",
+    "category": "general_knowledge",
+    "subcategory": "Technology",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Content-Security-Policy"
+      },
+      {
+        "id": "b",
+        "text": "Accept-Encoding"
+      },
+      {
+        "id": "c",
+        "text": "ETag"
+      },
+      {
+        "id": "d",
+        "text": "Retry-After"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Content-Security-Policy restricts allowed execution and asset origins at the browser level.",
+    "tags": [
+      "technology",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which linear abstract data structure strictly enforces First-In, First-Out (FIFO) ordering?",
+    "category": "general_knowledge",
+    "subcategory": "Computer Science",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stack"
+      },
+      {
+        "id": "b",
+        "text": "Queue"
+      },
+      {
+        "id": "c",
+        "text": "Binary Heap"
+      },
+      {
+        "id": "d",
+        "text": "Trie"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Queues enqueue items at the rear and dequeue the earliest item from the front (FIFO).",
+    "tags": [
+      "computer-science",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A complete undirected simple graph with 5 vertices (K5) contains how many total edges?",
+    "category": "general_knowledge",
+    "subcategory": "Computer Science",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 10,
+    "numerical_tolerance": 0.01,
+    "explanation": "A complete graph K_n has n*(n-1)/2 edges: 5*4/2 = 10 edges.",
+    "tags": [
+      "computer-science",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which greedy single-source shortest-path algorithm requires graph edges to have non-negative weights?",
+    "category": "general_knowledge",
+    "subcategory": "Computer Science",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dijkstra's algorithm"
+      },
+      {
+        "id": "b",
+        "text": "Prim's algorithm"
+      },
+      {
+        "id": "c",
+        "text": "Kruskal's algorithm"
+      },
+      {
+        "id": "d",
+        "text": "Topological sort"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Dijkstra's algorithm guarantees optimal shortest paths when all edge weights >= 0.",
+    "tags": [
+      "computer-science",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In database ACID guarantees, which property ensures committed transactions survive crashes or power outages?",
+    "category": "general_knowledge",
+    "subcategory": "Computer Science",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Atomicity"
+      },
+      {
+        "id": "b",
+        "text": "Consistency"
+      },
+      {
+        "id": "c",
+        "text": "Isolation"
+      },
+      {
+        "id": "d",
+        "text": "Durability"
+      }
+    ],
+    "correct_answer": "d",
+    "numerical_tolerance": 0.01,
+    "explanation": "Durability writes committed changes to persistent non-volatile storage logs.",
+    "tags": [
+      "computer-science",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which continental organization was admitted as a permanent member of the G20 during the 2023 New Delhi Summit?",
+    "category": "general_knowledge",
+    "subcategory": "Current Affairs",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "ASEAN"
+      },
+      {
+        "id": "b",
+        "text": "African Union"
+      },
+      {
+        "id": "c",
+        "text": "MERCOSUR"
+      },
+      {
+        "id": "d",
+        "text": "Arab League"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "The African Union joined the G20 as a permanent member in September 2023.",
+    "tags": [
+      "current-affairs",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which space telescope operates at the Sun-Earth L2 point observing primarily in infrared wavelengths since 2022?",
+    "category": "general_knowledge",
+    "subcategory": "Current Affairs",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "James Webb Space Telescope (JWST)"
+      },
+      {
+        "id": "b",
+        "text": "Kepler"
+      },
+      {
+        "id": "c",
+        "text": "Voyager 1"
+      },
+      {
+        "id": "d",
+        "text": "SOHO"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "JWST's golden segmented mirror captures high-resolution infrared deep-space spectra.",
+    "tags": [
+      "current-affairs",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Under the 2015 Paris Climate Agreement, signatory nations committed to holding long-term global warming to what benchmark ceiling?",
+    "category": "general_knowledge",
+    "subcategory": "Current Affairs",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Well below 2\u00b0C above pre-industrial levels while pursuing 1.5\u00b0C"
+      },
+      {
+        "id": "b",
+        "text": "Exact constant 4\u00b0C warming"
+      },
+      {
+        "id": "c",
+        "text": "Zero carbon use by 2020"
+      },
+      {
+        "id": "d",
+        "text": "Unrestricted industrial output"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Article 2 of the Paris Agreement sets the 'well below 2\u00b0C' ceiling with 1.5\u00b0C aspiration.",
+    "tags": [
+      "current-affairs",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What is the name of India's solar observatory mission placed at Sun-Earth Lagrange Point 1 (L1) in January 2024?",
+    "category": "general_knowledge",
+    "subcategory": "Current Affairs",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Gaganyaan-1"
+      },
+      {
+        "id": "b",
+        "text": "Chandrayaan-3"
+      },
+      {
+        "id": "c",
+        "text": "Aditya-L1"
+      },
+      {
+        "id": "d",
+        "text": "Shukrayaan"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "ISRO's Aditya-L1 studies solar coronal dynamics continuously from an L1 halo orbit.",
+    "tags": [
+      "current-affairs",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "How many squares are arranged on a standard 8x8 chessboard?",
+    "category": "general_knowledge",
+    "subcategory": "Sports",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 64,
+    "numerical_tolerance": 0.01,
+    "explanation": "An 8x8 chessboard consists of 64 alternating light and dark squares.",
+    "tags": [
+      "sports",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In tennis scoring, what term describes a tied score of 40\u201340 inside a single game?",
+    "category": "general_knowledge",
+    "subcategory": "Sports",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Advantage"
+      },
+      {
+        "id": "b",
+        "text": "Deuce"
+      },
+      {
+        "id": "c",
+        "text": "Let"
+      },
+      {
+        "id": "d",
+        "text": "Break"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "At 40\u201340 (deuce), a player must win two consecutive points to clinch the game.",
+    "tags": [
+      "sports",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which multi-stage Olympic endurance race combines swimming, cycling, and running in direct succession?",
+    "category": "general_knowledge",
+    "subcategory": "Sports",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Triathlon"
+      },
+      {
+        "id": "b",
+        "text": "Decathlon"
+      },
+      {
+        "id": "c",
+        "text": "Pentathlon"
+      },
+      {
+        "id": "d",
+        "text": "Biathlon"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "A triathlon tests athletes back-to-back in swim, bike, and run segments.",
+    "tags": [
+      "sports",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Under standard FIDE chess laws, after how many consecutive moves by both sides with zero pawn moves or captures may a draw be claimed?",
+    "category": "general_knowledge",
+    "subcategory": "Sports",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 50,
+    "numerical_tolerance": 0.01,
+    "explanation": "The fifty-move rule permits a draw claim after 50 consecutive full moves without pawn advance or capture.",
+    "tags": [
+      "sports",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What macroeconomic term describes a sustained general increase in prices accompanied by declining currency purchasing power?",
+    "category": "general_knowledge",
+    "subcategory": "Politics and Economy",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Inflation"
+      },
+      {
+        "id": "b",
+        "text": "Deflation"
+      },
+      {
+        "id": "c",
+        "text": "Tariff"
+      },
+      {
+        "id": "d",
+        "text": "Subsidy"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Inflation reflects rising average price levels across a basket of goods and services.",
+    "tags": [
+      "politics-and-economy",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Gross Domestic Product (GDP) measures total market value of final goods and services produced within a nation's borders in a period.",
+    "category": "general_knowledge",
+    "subcategory": "Politics and Economy",
+    "difficulty": "easy",
+    "question_type": "true_false",
+    "options": [
+      {
+        "id": "true",
+        "text": "True"
+      },
+      {
+        "id": "false",
+        "text": "False"
+      }
+    ],
+    "correct_answer": "true",
+    "numerical_tolerance": 0.01,
+    "explanation": "GDP counts domestic production of final goods and services over a quarter or year.",
+    "tags": [
+      "politics-and-economy",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which Basel-based international organization serves as a financial forum and bank for national central banks?",
+    "category": "general_knowledge",
+    "subcategory": "Politics and Economy",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "World Trade Organization"
+      },
+      {
+        "id": "b",
+        "text": "Asian Development Bank"
+      },
+      {
+        "id": "c",
+        "text": "Bank for International Settlements (BIS)"
+      },
+      {
+        "id": "d",
+        "text": "OPEC"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Headquartered in Basel, Switzerland, the BIS fosters cooperation among central banks.",
+    "tags": [
+      "politics-and-economy",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which macroeconomic curve depicts the historical short-run trade-off between lower unemployment and higher inflation?",
+    "category": "general_knowledge",
+    "subcategory": "Politics and Economy",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Laffer Curve"
+      },
+      {
+        "id": "b",
+        "text": "Phillips Curve"
+      },
+      {
+        "id": "c",
+        "text": "Lorenz Curve"
+      },
+      {
+        "id": "d",
+        "text": "Engel Curve"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Named after A. W. Phillips, the curve relates wage/price inflation inversely with unemployment.",
+    "tags": [
+      "politics-and-economy",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which Dutch Post-Impressionist artist painted 'The Starry Night' in 1889?",
+    "category": "general_knowledge",
+    "subcategory": "Art and Culture",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claude Monet"
+      },
+      {
+        "id": "b",
+        "text": "Vincent van Gogh"
+      },
+      {
+        "id": "c",
+        "text": "Salvador Dali"
+      },
+      {
+        "id": "d",
+        "text": "Henri Matisse"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Vincent van Gogh painted The Starry Night at Saint-Remy-de-Provence in June 1889.",
+    "tags": [
+      "art-and-culture",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which traditional Japanese art creates intricate sculptural forms by folding uncut paper without glue or scissors?",
+    "category": "general_knowledge",
+    "subcategory": "Art and Culture",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Origami"
+      },
+      {
+        "id": "b",
+        "text": "Ikebana"
+      },
+      {
+        "id": "c",
+        "text": "Kintsugi"
+      },
+      {
+        "id": "d",
+        "text": "Ukiyo-e"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Origami derives from 'ori' (folding) and 'kami' (paper).",
+    "tags": [
+      "art-and-culture",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which 12th-century Cambodian temple complex stands as the largest religious monument in the world by land area?",
+    "category": "general_knowledge",
+    "subcategory": "Art and Culture",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Borobudur"
+      },
+      {
+        "id": "b",
+        "text": "Bagan"
+      },
+      {
+        "id": "c",
+        "text": "Angkor Wat"
+      },
+      {
+        "id": "d",
+        "text": "Ellora Caves"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Angkor Wat in Siem Reap was constructed under King Suryavarman II in the early 12th century.",
+    "tags": [
+      "art-and-culture",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In standard equal-tempered Western music theory, how many semitones span an ascending Perfect Fifth (such as C up to G)?",
+    "category": "general_knowledge",
+    "subcategory": "Art and Culture",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 7,
+    "numerical_tolerance": 0.01,
+    "explanation": "Counting half-steps from C -> C# -> D -> D# -> E -> F -> F# -> G yields 7 semitones.",
+    "tags": [
+      "art-and-culture",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A vehicle travels 180 kilometers in exactly 3 hours. What is its average speed in km/h?",
+    "category": "iq_reasoning",
+    "subcategory": "Numerical Reasoning",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 60,
+    "numerical_tolerance": 0.01,
+    "explanation": "Speed = 180 km / 3 hours = 60 km/h.",
+    "tags": [
+      "numerical-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What is 15% of 240?",
+    "category": "iq_reasoning",
+    "subcategory": "Numerical Reasoning",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 36,
+    "numerical_tolerance": 0.01,
+    "explanation": "10% of 240 is 24 and 5% is 12; 24 + 12 = 36.",
+    "tags": [
+      "numerical-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "An item's price increases by 20% and then decreases by 20% of the new price. The final price equals the original price.",
+    "category": "iq_reasoning",
+    "subcategory": "Numerical Reasoning",
+    "difficulty": "medium",
+    "question_type": "true_false",
+    "options": [
+      {
+        "id": "true",
+        "text": "True"
+      },
+      {
+        "id": "false",
+        "text": "False"
+      }
+    ],
+    "correct_answer": "false",
+    "numerical_tolerance": 0.01,
+    "explanation": "From $100 -> +20% ($120) -> -20% ($96), resulting in a net 4% reduction.",
+    "tags": [
+      "numerical-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Pipe A fills a reservoir in 6 hours alone, while Pipe B fills it in 12 hours alone. Working together, how many hours do they need?",
+    "category": "iq_reasoning",
+    "subcategory": "Numerical Reasoning",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 4,
+    "numerical_tolerance": 0.01,
+    "explanation": "Combined rate = 1/6 + 1/12 = 3/12 = 1/4 tank per hour -> 4 hours.",
+    "tags": [
+      "numerical-reasoning",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "All roses are flowers, and some flowers fade quickly. Therefore, all roses necessarily fade quickly.",
+    "category": "iq_reasoning",
+    "subcategory": "Logical Reasoning",
+    "difficulty": "easy",
+    "question_type": "true_false",
+    "options": [
+      {
+        "id": "true",
+        "text": "True"
+      },
+      {
+        "id": "false",
+        "text": "False"
+      }
+    ],
+    "correct_answer": "false",
+    "numerical_tolerance": 0.01,
+    "explanation": "Subset 'roses' might lie completely outside the subset of flowers that fade quickly.",
+    "tags": [
+      "logical-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In propositional logic, if 'P -> Q' holds true and Q is verified to be FALSE, what must be true about P?",
+    "category": "iq_reasoning",
+    "subcategory": "Logical Reasoning",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "P is definitely true"
+      },
+      {
+        "id": "b",
+        "text": "P is definitely false"
+      },
+      {
+        "id": "c",
+        "text": "P cannot be determined"
+      },
+      {
+        "id": "d",
+        "text": "Both P and Q are true"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "By modus tollens, (P -> Q) and (not Q) necessarily entails (not P).",
+    "tags": [
+      "logical-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Five desks K, L, M, N, O stand in a line facing North. M is exactly in the middle. K sits just left of M, and O is at the far right end. If N sits between M and O, who sits immediately right of M?",
+    "category": "iq_reasoning",
+    "subcategory": "Logical Reasoning",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "K"
+      },
+      {
+        "id": "b",
+        "text": "L"
+      },
+      {
+        "id": "c",
+        "text": "O"
+      },
+      {
+        "id": "d",
+        "text": "N"
+      }
+    ],
+    "correct_answer": "d",
+    "numerical_tolerance": 0.01,
+    "explanation": "Positions 1..5 are L, K, M, N, O, so N sits immediately right of M.",
+    "tags": [
+      "logical-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "On an island where Knights always speak truth and Knaves always lie, Speaker A declares: 'I am a Knave OR B is a Knight.' What must hold?",
+    "category": "iq_reasoning",
+    "subcategory": "Logical Reasoning",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Both A and B are Knights"
+      },
+      {
+        "id": "b",
+        "text": "A is a Knave and B is a Knight"
+      },
+      {
+        "id": "c",
+        "text": "Both A and B are Knaves"
+      },
+      {
+        "id": "d",
+        "text": "A is a Knight and B is a Knave"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "If A were a Knave, 'I am a Knave' would be true, making the OR true (contradiction). So A is a Knight; since A isn't a Knave, 'B is a Knight' must be true.",
+    "tags": [
+      "logical-reasoning",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Thermometer : Temperature :: Barometer : ?",
+    "category": "iq_reasoning",
+    "subcategory": "Verbal Reasoning",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Humidity"
+      },
+      {
+        "id": "b",
+        "text": "Wind Speed"
+      },
+      {
+        "id": "c",
+        "text": "Atmospheric Pressure"
+      },
+      {
+        "id": "d",
+        "text": "Altitude Only"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "A thermometer measures temperature; a barometer measures atmospheric pressure.",
+    "tags": [
+      "verbal-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Identify the word that does NOT belong in the geometric group: Triangle, Circle, Pentagon, Kilometer.",
+    "category": "iq_reasoning",
+    "subcategory": "Verbal Reasoning",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Triangle"
+      },
+      {
+        "id": "b",
+        "text": "Circle"
+      },
+      {
+        "id": "c",
+        "text": "Pentagon"
+      },
+      {
+        "id": "d",
+        "text": "Kilometer"
+      }
+    ],
+    "correct_answer": "d",
+    "numerical_tolerance": 0.01,
+    "explanation": "Triangle, Circle, and Pentagon are shapes whereas Kilometer is a unit of distance.",
+    "tags": [
+      "verbal-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Choose the closest antonym to the word 'MITIGATE'.",
+    "category": "iq_reasoning",
+    "subcategory": "Verbal Reasoning",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Alleviate"
+      },
+      {
+        "id": "b",
+        "text": "Aggravate"
+      },
+      {
+        "id": "c",
+        "text": "Soften"
+      },
+      {
+        "id": "d",
+        "text": "Relieve"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Mitigate means make less severe, while aggravate means worsen or intensify.",
+    "tags": [
+      "verbal-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Select the pair whose relationship best mirrors 'CATALYST : REACTION'.",
+    "category": "iq_reasoning",
+    "subcategory": "Verbal Reasoning",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enzyme : Biochemical Breakdown"
+      },
+      {
+        "id": "b",
+        "text": "Anchor : Motion"
+      },
+      {
+        "id": "c",
+        "text": "Blindfold : Vision"
+      },
+      {
+        "id": "d",
+        "text": "Dam : Flooding"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "A catalyst accelerates a chemical reaction just as an enzyme accelerates biochemical breakdown.",
+    "tags": [
+      "verbal-reasoning",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Inspect the visual number triangles and choose the value that replaces '?' in Triangle 3.",
+    "category": "iq_reasoning",
+    "subcategory": "Pattern Recognition",
+    "difficulty": "medium",
+    "question_type": "image_based",
+    "options": [
+      {
+        "id": "a",
+        "text": "42"
+      },
+      {
+        "id": "b",
+        "text": "54"
+      },
+      {
+        "id": "c",
+        "text": "60"
+      },
+      {
+        "id": "d",
+        "text": "64"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Each center equals (top * left) + right: (3*4)+2=14, (5*6)+3=33, (7*8)+4 = 56+4 = 60.",
+    "tags": [
+      "pattern-recognition",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgMTQwIiB3aWR0aD0iNDIwIiBoZWlnaHQ9IjE0MCI+PHJlY3Qgd2lkdGg9IjQyMCIgaGVpZ2h0PSIxNDAiIGZpbGw9IiNmOGZhZmMiIHJ4PSI4IiBzdHJva2U9IiNjYmQ1ZTEiLz48dGV4dCB4PSIyMCIgeT0iMjQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmaWxsPSIjMzM0MTU1Ij5Db3JuZXItdG8tQ2VudGVyIFJ1bGUgYWNyb3NzIFRyaWFuZ2xlczwvdGV4dD48cG9seWdvbiBwb2ludHM9IjcwLDQwIDM1LDExMiAxMDUsMTEyIiBmaWxsPSIjZWZmNmZmIiBzdHJva2U9IiMxZTI5M2IiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9IjY2IiB5PSIzNiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMTcyYSI+MzwvdGV4dD48dGV4dCB4PSIyMiIgeT0iMTE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYxNzJhIj40PC90ZXh0Pjx0ZXh0IHg9IjExMCIgeT0iMTE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYxNzJhIj4yPC90ZXh0Pjx0ZXh0IHg9IjYzIiB5PSI5MiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZDRlZDgiPjE0PC90ZXh0Pjxwb2x5Z29uIHBvaW50cz0iMjEwLDQwIDE3NSwxMTIgMjQ1LDExMiIgZmlsbD0iI2VmZjZmZiIgc3Ryb2tlPSIjMWUyOTNiIiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSIyMDYiIHk9IjM2IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYxNzJhIj41PC90ZXh0Pjx0ZXh0IHg9IjE2MiIgeT0iMTE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYxNzJhIj42PC90ZXh0Pjx0ZXh0IHg9IjI1MCIgeT0iMTE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYxNzJhIj4zPC90ZXh0Pjx0ZXh0IHg9IjIwMiIgeT0iOTIiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMWQ0ZWQ4Ij4zMzwvdGV4dD48cG9seWdvbiBwb2ludHM9IjM1MCw0MCAzMTUsMTEyIDM4NSwxMTIiIGZpbGw9IiNlZmY2ZmYiIHN0cm9rZT0iIzI1NjNlYiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSI0IDMiLz48dGV4dCB4PSIzNDYiIHk9IjM2IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYxNzJhIj43PC90ZXh0Pjx0ZXh0IHg9IjMwMiIgeT0iMTE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYxNzJhIj44PC90ZXh0Pjx0ZXh0IHg9IjM5MCIgeT0iMTE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYxNzJhIj40PC90ZXh0Pjx0ZXh0IHg9IjM0NSIgeT0iOTIiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMWQ0ZWQ4Ij4/PC90ZXh0Pjwvc3ZnPg==",
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Identify the outlier number pair that breaks the cube rule: [2 -> 8], [3 -> 27], [4 -> 64], [5 -> 100].",
+    "category": "iq_reasoning",
+    "subcategory": "Pattern Recognition",
+    "difficulty": "easy",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "2 -> 8"
+      },
+      {
+        "id": "b",
+        "text": "3 -> 27"
+      },
+      {
+        "id": "c",
+        "text": "4 -> 64"
+      },
+      {
+        "id": "d",
+        "text": "5 -> 100"
+      }
+    ],
+    "correct_answer": "d",
+    "numerical_tolerance": 0.01,
+    "explanation": "All pairs follow n -> n^3 except 5 -> 100 (5^3 = 125).",
+    "tags": [
+      "pattern-recognition",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In the number table rows: (4, 9, 13), (7, 11, 18), (6, ?, 21). What number replaces '?'",
+    "category": "iq_reasoning",
+    "subcategory": "Pattern Recognition",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 15,
+    "numerical_tolerance": 0.01,
+    "explanation": "Each row satisfies Col 1 + Col 2 = Col 3 -> 6 + 15 = 21.",
+    "tags": [
+      "pattern-recognition",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Using A=1 through Z=26 letter indices for 'BRAIN' (2, 18, 1, 9, 14), how many of those five numbers are prime numbers?",
+    "category": "iq_reasoning",
+    "subcategory": "Pattern Recognition",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 1,
+    "numerical_tolerance": 0.01,
+    "explanation": "B=2 is the only prime; 1 is neither prime nor composite, and 18, 9, 14 are composite.",
+    "tags": [
+      "pattern-recognition",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Look at the shaded sector rotating clockwise from Frame 1 to Frame 3. Which quadrant is shaded in Frame 4?",
+    "category": "iq_reasoning",
+    "subcategory": "Spatial Reasoning",
+    "difficulty": "easy",
+    "question_type": "image_based",
+    "options": [
+      {
+        "id": "a",
+        "text": "Top-Right quadrant"
+      },
+      {
+        "id": "b",
+        "text": "Bottom-Right quadrant"
+      },
+      {
+        "id": "c",
+        "text": "Bottom-Left quadrant"
+      },
+      {
+        "id": "d",
+        "text": "Top-Left quadrant"
+      }
+    ],
+    "correct_answer": "d",
+    "numerical_tolerance": 0.01,
+    "explanation": "Shading rotates 90 degrees clockwise per frame (TR -> BR -> BL -> Top-Left).",
+    "tags": [
+      "spatial-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgMTQwIiB3aWR0aD0iNDIwIiBoZWlnaHQ9IjE0MCI+PHJlY3Qgd2lkdGg9IjQyMCIgaGVpZ2h0PSIxNDAiIGZpbGw9IiNmOGZhZmMiIHJ4PSI4IiBzdHJva2U9IiNjYmQ1ZTEiLz48dGV4dCB4PSIyMCIgeT0iMjQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmaWxsPSIjMzM0MTU1Ij5DbG9ja3dpc2UgU2hhZGVkIFNlY3RvcjogRjEgLT4gRjIgLT4gRjMgLT4gPzwvdGV4dD48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NSw4MCkiPjxjaXJjbGUgcj0iMjQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzFlMjkzYiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTAsMCBMMCwtMjQgQTI0LDI0IDAgMCwxIDI0LDAgWiIgZmlsbD0iIzFkNGVkOCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTUsODApIj48Y2lyY2xlIHI9IjI0IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMxZTI5M2IiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0wLDAgTDI0LDAgQTI0LDI0IDAgMCwxIDAsMjQgWiIgZmlsbD0iIzFkNGVkOCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTUsODApIj48Y2lyY2xlIHI9IjI0IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMxZTI5M2IiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0wLDAgTDAsMjQgQTI0LDI0IDAgMCwxIC0yNCwwIFoiIGZpbGw9IiMxZDRlZDgiLz48L2c+PHJlY3QgeD0iMzMxIiB5PSI1NiIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iNiIgZmlsbD0iI2VmZjZmZiIgc3Ryb2tlPSIjMjU2M2ViIiBzdHJva2UtZGFzaGFycmF5PSI0IDMiLz48dGV4dCB4PSIzNTAiIHk9Ijg2IiBmb250LXNpemU9IjIwIiBmaWxsPSIjMWQ0ZWQ4Ij4/PC90ZXh0Pjwvc3ZnPg==",
+    "validation_status": "verified"
+  },
+  {
+    "statement": "On a standard 6-sided die, opposite faces sum to 7. If 1 faces top and 2 faces front, what number faces the bottom?",
+    "category": "iq_reasoning",
+    "subcategory": "Spatial Reasoning",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 6,
+    "numerical_tolerance": 0.01,
+    "explanation": "Since opposite faces sum to 7, bottom is 7 - 1 = 6.",
+    "tags": [
+      "spatial-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Inspect the two balanced weight pans. Based on the given pan totals, what is the combined mass of 3 green triangles?",
+    "category": "iq_reasoning",
+    "subcategory": "Spatial Reasoning",
+    "difficulty": "medium",
+    "question_type": "image_based",
+    "options": [
+      {
+        "id": "a",
+        "text": "9 kg"
+      },
+      {
+        "id": "b",
+        "text": "12 kg"
+      },
+      {
+        "id": "c",
+        "text": "15 kg"
+      },
+      {
+        "id": "d",
+        "text": "18 kg"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Two blue circles = 6 kg so Circle = 3 kg; Circle + Triangle = 8 kg so Triangle = 5 kg; 3 Triangles = 15 kg.",
+    "tags": [
+      "spatial-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgMTQwIiB3aWR0aD0iNDIwIiBoZWlnaHQ9IjE0MCI+PHJlY3Qgd2lkdGg9IjQyMCIgaGVpZ2h0PSIxNDAiIGZpbGw9IiNmOGZhZmMiIHJ4PSI4IiBzdHJva2U9IiNjYmQ1ZTEiLz48dGV4dCB4PSIyMCIgeT0iMjQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmaWxsPSIjMzM0MTU1Ij5CYWxhbmNlZCBXZWlnaHRzOiBQYW4gMSA9IDYga2cgwrcgUGFuIDIgPSA4IGtnPC90ZXh0PjxyZWN0IHg9IjMwIiB5PSI0MiIgd2lkdGg9IjE2NSIgaGVpZ2h0PSI3NiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzY0NzQ4YiIvPjxjaXJjbGUgY3g9IjY4IiBjeT0iNzYiIHI9IjE0IiBmaWxsPSIjMjU2M2ViIi8+PGNpcmNsZSBjeD0iMTA2IiBjeT0iNzYiIHI9IjE0IiBmaWxsPSIjMjU2M2ViIi8+PHRleHQgeD0iMTMyIiB5PSI4MSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMwZjE3MmEiPj0gNiBrZzwvdGV4dD48cmVjdCB4PSIyMjAiIHk9IjQyIiB3aWR0aD0iMTcwIiBoZWlnaHQ9Ijc2IiByeD0iOCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjNjQ3NDhiIi8+PGNpcmNsZSBjeD0iMjU1IiBjeT0iNzYiIHI9IjE0IiBmaWxsPSIjMjU2M2ViIi8+PHBvbHlnb24gcG9pbnRzPSIyOTUsNjAgMjgwLDkwIDMxMCw5MCIgZmlsbD0iIzA1OTY2OSIvPjx0ZXh0IHg9IjMyMiIgeT0iODEiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMGYxNzJhIj49IDgga2c8L3RleHQ+PC9zdmc+",
+    "validation_status": "verified"
+  },
+  {
+    "statement": "How many total straight edges does a 3D hexagonal prism have (top hexagon, bottom hexagon, and vertical edges)?",
+    "category": "iq_reasoning",
+    "subcategory": "Spatial Reasoning",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 18,
+    "numerical_tolerance": 0.01,
+    "explanation": "A hexagonal prism has 6 top edges + 6 bottom edges + 6 lateral vertical edges = 18 edges.",
+    "tags": [
+      "spatial-reasoning",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "What is the area (in square cm) of a right triangle with perpendicular legs of 10 cm and 6 cm?",
+    "category": "iq_reasoning",
+    "subcategory": "Mathematical Aptitude",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 30,
+    "numerical_tolerance": 0.01,
+    "explanation": "Area = (1/2) * base * height = 0.5 * 10 * 6 = 30 sq cm.",
+    "tags": [
+      "mathematical-aptitude",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Solve the linear equation for x: 3x + 7 = 28.",
+    "category": "iq_reasoning",
+    "subcategory": "Mathematical Aptitude",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 7,
+    "numerical_tolerance": 0.01,
+    "explanation": "3x = 28 - 7 = 21 -> x = 7.",
+    "tags": [
+      "mathematical-aptitude",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A merchant purchases an item for $80 and sells it for $100. What is the percentage profit based on cost price?",
+    "category": "iq_reasoning",
+    "subcategory": "Mathematical Aptitude",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 25,
+    "numerical_tolerance": 0.01,
+    "explanation": "Profit = $20 on $80 cost = (20 / 80) * 100 = 25%.",
+    "tags": [
+      "mathematical-aptitude",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "How many distinct 3-letter codes without repeating any letter can be arranged from the 5 letters {A, B, C, D, E}?",
+    "category": "iq_reasoning",
+    "subcategory": "Mathematical Aptitude",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 60,
+    "numerical_tolerance": 0.01,
+    "explanation": "Permutations P(5, 3) = 5 * 4 * 3 = 60.",
+    "tags": [
+      "mathematical-aptitude",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Four projects P, Q, R, S finish sequentially Monday through Thursday (one per day). P finishes before Q, R finishes immediately before S, and Q is NOT on Thursday. Which project finishes on Tuesday?",
+    "category": "iq_reasoning",
+    "subcategory": "Analytical Reasoning",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Project P"
+      },
+      {
+        "id": "b",
+        "text": "Project Q"
+      },
+      {
+        "id": "c",
+        "text": "Project R"
+      },
+      {
+        "id": "d",
+        "text": "Project S"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "R immediately before S must be Wed-Thu so Q can precede Thursday, leaving P=Mon, Q=Tue, R=Wed, S=Thu.",
+    "tags": [
+      "analytical-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A fair 6-sided die is rolled once. What percentage probability corresponds to rolling a prime number (2, 3, or 5)?",
+    "category": "iq_reasoning",
+    "subcategory": "Analytical Reasoning",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 50,
+    "numerical_tolerance": 0.01,
+    "explanation": "3 favorable outcomes {2, 3, 5} out of 6 equal faces = 50%.",
+    "tags": [
+      "analytical-reasoning",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In a cohort of 40 learners, 18 study Music, 22 study Art, and 7 study both. How many learners study AT LEAST ONE of Music or Art?",
+    "category": "iq_reasoning",
+    "subcategory": "Analytical Reasoning",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 33,
+    "numerical_tolerance": 0.01,
+    "explanation": "By inclusion-exclusion: 18 + 22 - 7 = 33 learners.",
+    "tags": [
+      "analytical-reasoning",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Server clusters X, Y, and Z record pairwise daily alert totals: X + Y = 14, Y + Z = 18, and X + Z = 16. How many alerts does Cluster Y record?",
+    "category": "iq_reasoning",
+    "subcategory": "Analytical Reasoning",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 8,
+    "numerical_tolerance": 0.01,
+    "explanation": "Adding all three gives 2(X+Y+Z)=48 -> X+Y+Z=24; subtracting (X+Z=16) yields Y = 8.",
+    "tags": [
+      "analytical-reasoning",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Observing a strong statistical correlation between two metrics automatically proves that one directly causes the other.",
+    "category": "iq_reasoning",
+    "subcategory": "Critical Thinking",
+    "difficulty": "easy",
+    "question_type": "true_false",
+    "options": [
+      {
+        "id": "true",
+        "text": "True"
+      },
+      {
+        "id": "false",
+        "text": "False"
+      }
+    ],
+    "correct_answer": "false",
+    "numerical_tolerance": 0.01,
+    "explanation": "Correlation may reflect reverse causation, coincidence, or a hidden confounding variable.",
+    "tags": [
+      "critical-thinking",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Which reasoning fallacy assumes that because Event A occurred just before Event B, Event A must have caused Event B?",
+    "category": "iq_reasoning",
+    "subcategory": "Critical Thinking",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Post hoc false-cause fallacy"
+      },
+      {
+        "id": "b",
+        "text": "Ad hominem"
+      },
+      {
+        "id": "c",
+        "text": "Straw man"
+      },
+      {
+        "id": "d",
+        "text": "Appeal to symmetry"
+      }
+    ],
+    "correct_answer": "a",
+    "numerical_tolerance": 0.01,
+    "explanation": "Post hoc ergo propter hoc confuses temporal sequence with causal proof.",
+    "tags": [
+      "critical-thinking",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A product survey polls ONLY users who initiated a support complaint ticket and concludes '90% of users encounter bugs'. What flaw invalidates the generalization?",
+    "category": "iq_reasoning",
+    "subcategory": "Critical Thinking",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Excessive sample randomness"
+      },
+      {
+        "id": "b",
+        "text": "Severe selection bias over-representing dissatisfied users"
+      },
+      {
+        "id": "c",
+        "text": "Insufficient numerical precision"
+      },
+      {
+        "id": "d",
+        "text": "Double-blind masking"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Sampling strictly from complaint tickets creates strong non-representative selection bias.",
+    "tags": [
+      "critical-thinking",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Hospital B outperforms Hospital A in BOTH low-risk and high-risk patient survival brackets, yet Hospital A has higher overall survival because it admits mostly low-risk patients. What phenomenon is this?",
+    "category": "iq_reasoning",
+    "subcategory": "Critical Thinking",
+    "difficulty": "hard",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "Gambler's Fallacy"
+      },
+      {
+        "id": "b",
+        "text": "Regression to the Mean"
+      },
+      {
+        "id": "c",
+        "text": "Simpson's Paradox"
+      },
+      {
+        "id": "d",
+        "text": "Dunning-Kruger Effect"
+      }
+    ],
+    "correct_answer": "c",
+    "numerical_tolerance": 0.01,
+    "explanation": "Simpson's Paradox reverses aggregated trends when confounded by unequal subgroup weighting.",
+    "tags": [
+      "critical-thinking",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Complete the numerical sequence: 7, 14, 21, 28, 35, ?",
+    "category": "iq_reasoning",
+    "subcategory": "Sequence Completion",
+    "difficulty": "easy",
+    "question_type": "sequence",
+    "options": [],
+    "correct_answer": "42",
+    "numerical_tolerance": 0.01,
+    "explanation": "Constant +7 step: 35 + 7 = 42.",
+    "tags": [
+      "sequence-completion",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Complete the alphabetical sequence: A, C, E, G, I, ?",
+    "category": "iq_reasoning",
+    "subcategory": "Sequence Completion",
+    "difficulty": "easy",
+    "question_type": "sequence",
+    "options": [],
+    "correct_answer": "K",
+    "numerical_tolerance": 0.01,
+    "explanation": "Skipping one letter per step (+2): I -> K.",
+    "tags": [
+      "sequence-completion",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Complete the numerical sequence: 3, 9, 27, 81, 243, ?",
+    "category": "iq_reasoning",
+    "subcategory": "Sequence Completion",
+    "difficulty": "medium",
+    "question_type": "sequence",
+    "options": [],
+    "correct_answer": "729",
+    "numerical_tolerance": 0.01,
+    "explanation": "Successive powers of 3: 243 * 3 = 729.",
+    "tags": [
+      "sequence-completion",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "Complete the numerical sequence: 1, 3, 7, 15, 31, ?",
+    "category": "iq_reasoning",
+    "subcategory": "Sequence Completion",
+    "difficulty": "hard",
+    "question_type": "sequence",
+    "options": [],
+    "correct_answer": "63",
+    "numerical_tolerance": 0.01,
+    "explanation": "Rule a(n) = 2*a(n-1) + 1 (i.e. 2^n - 1): 2*31 + 1 = 63.",
+    "tags": [
+      "sequence-completion",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A bakery packs exactly 12 muffins per carton. How many cartons are required to pack 100 muffins with none left over?",
+    "category": "iq_reasoning",
+    "subcategory": "Problem Solving",
+    "difficulty": "easy",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 9,
+    "numerical_tolerance": 0.01,
+    "explanation": "8 cartons hold 96 muffins; packing the remaining 4 requires a 9th carton.",
+    "tags": [
+      "problem-solving",
+      "easy"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "A faulty mechanical clock loses 4 minutes every real hour. Set accurately at 12:00 noon, what time does it display when actual time is 03:00 PM?",
+    "category": "iq_reasoning",
+    "subcategory": "Problem Solving",
+    "difficulty": "medium",
+    "question_type": "single_choice",
+    "options": [
+      {
+        "id": "a",
+        "text": "02:44 PM"
+      },
+      {
+        "id": "b",
+        "text": "02:48 PM"
+      },
+      {
+        "id": "c",
+        "text": "02:52 PM"
+      },
+      {
+        "id": "d",
+        "text": "03:12 PM"
+      }
+    ],
+    "correct_answer": "b",
+    "numerical_tolerance": 0.01,
+    "explanation": "Across 3 elapsed hours it loses 3 * 4 = 12 minutes, displaying 02:48 PM.",
+    "tags": [
+      "problem-solving",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In a meetup of 8 engineers, every engineer shakes hands with every other engineer exactly once. How many total handshakes take place?",
+    "category": "iq_reasoning",
+    "subcategory": "Problem Solving",
+    "difficulty": "medium",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 28,
+    "numerical_tolerance": 0.01,
+    "explanation": "Combinations C(8, 2) = 8 * 7 / 2 = 28.",
+    "tags": [
+      "problem-solving",
+      "medium"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
+  },
+  {
+    "statement": "In a 1000m race at constant speeds, Runner A beats Runner B by 100m and beats Runner C by 190m. If B and C run 1000m head-to-head at their same constant speeds, by how many meters does B beat C?",
+    "category": "iq_reasoning",
+    "subcategory": "Problem Solving",
+    "difficulty": "hard",
+    "question_type": "numerical",
+    "options": [],
+    "correct_answer": 100,
+    "numerical_tolerance": 0.01,
+    "explanation": "When B finishes 900m, C is at 810m, so C's speed is 9/10 of B's; when B covers 1000m, C covers 900m (margin = 100m).",
+    "tags": [
+      "problem-solving",
+      "hard"
+    ],
+    "time_recommendation_sec": 60,
+    "source": "curated_seed_bank",
+    "image_data_url": null,
+    "validation_status": "verified"
   }
 ]

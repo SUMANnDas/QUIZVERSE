@@ -30,12 +30,13 @@ async def paginate_collection(
     page: int = 1,
     page_size: int = 20,
     sort: Optional[List[Tuple[str, int]]] = None,
+    projection: Optional[Dict[str, int]] = None,
 ) -> Dict[str, Any]:
     """Run paginated MongoDB query returning items and pagination metadata."""
     page = max(1, page)
     page_size = max(1, min(page_size, 200))
     total = await collection.count_documents(query)
-    cursor = collection.find(query)
+    cursor = collection.find(query, projection) if projection is not None else collection.find(query)
     if sort:
         cursor = cursor.sort(sort)
     cursor = cursor.skip((page - 1) * page_size).limit(page_size)

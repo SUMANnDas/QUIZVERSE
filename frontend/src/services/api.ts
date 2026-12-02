@@ -123,11 +123,19 @@ export async function apiRequest<T>(
 }
 
 export async function downloadPdfReport(path: string, filename: string): Promise<void> {
-  const token = getAccessToken();
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    credentials: "include",
-  });
+  const fetchWithToken = async (tok: string | null) =>
+    fetch(`${API_BASE}${path}`, {
+      headers: tok ? { Authorization: `Bearer ${tok}` } : {},
+      credentials: "include",
+    });
+
+  let res = await fetchWithToken(getAccessToken());
+  if (res.status === 401) {
+    const newToken = await attemptTokenRefresh();
+    if (newToken) {
+      res = await fetchWithToken(newToken);
+    }
+  }
   if (!res.ok) {
     throw new ApiError(res.status, "Unable to export PDF report");
   }
@@ -140,6 +148,22 @@ export async function downloadPdfReport(path: string, filename: string): Promise
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+export async function buildAuthenticatedWsUrl(
+  path: string,
+  purpose: "admin_proctoring" | "session_proctoring",
+  targetId = ""
+): Promise<string> {
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  try {
+    const qs = new URLSearchParams({ purpose, target_id: targetId });
+    const res = await apiRequest<{ ticket: string }>(`/auth/ws-ticket?${qs.toString()}`, { method: "POST" });
+    return `${proto}//${window.location.host}${API_BASE}${path}?ticket=${encodeURIComponent(res.ticket)}`;
+  } catch {
+    const token = getAccessToken() || "";
+    return `${proto}//${window.location.host}${API_BASE}${path}?token=${encodeURIComponent(token)}`;
+  }
 }
 
 export function buildWsUrl(path: string): string {

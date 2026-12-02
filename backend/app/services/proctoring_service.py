@@ -19,6 +19,7 @@ from app.schemas.proctoring import (
     ProctoringConsentRequest,
     ProctoringReviewDecisionRequest,
 )
+from app.security.jwt_tokens import create_camera_check_token
 from app.services.audit_service import create_notification, record_audit_log
 
 logger = get_logger("quizverse.proctoring")
@@ -52,6 +53,9 @@ DEFAULT_RISK_WEIGHTS: Dict[str, int] = {
     "camera_interruption": 15,
     "gaze_away_prolonged": 6,
     "head_pose_away_prolonged": 6,
+    "background_audio_detected": 20,
+    "mic_permission_revoked": 20,
+    "camera_covered": 25,
 }
 
 SEVERITY_BY_EVENT: Dict[str, str] = {
@@ -72,9 +76,12 @@ SEVERITY_BY_EVENT: Dict[str, str] = {
     "print_attempt": "high",
     "suspicious_navigation": "high",
     "camera_permission_revoked": "high",
+    "camera_covered": "high",
     "face_absent_prolonged": "high",
     "multiple_faces": "high",
     "device_detected": "high",
+    "background_audio_detected": "high",
+    "mic_permission_revoked": "high",
 }
 
 
@@ -114,6 +121,8 @@ class ProctoringWSManager:
         async with self._lock:
             if session_id in self._session_clients:
                 self._session_clients[session_id].discard(ws)
+                if not self._session_clients[session_id]:
+                    self._session_clients.pop(session_id, None)
 
     async def broadcast_event(self, exam_session_id: str, payload: Dict[str, Any]) -> None:
         async with self._lock:
@@ -135,6 +144,34 @@ class ProctoringWSManager:
 ws_manager = ProctoringWSManager()
 
 _embedded_pipeline: Optional[ProctoringFramePipeline] = None
+_session_event_locks: Dict[str, asyncio.Lock] = {}
+
+
+def _get_session_lock(exam_session_id: str) -> asyncio.Lock:
+    if len(_session_event_locks) > 2000:
+        _session_event_locks.clear()
+    lock = _session_event_locks.get(exam_session_id)
+    if lock is None:
+        lock = asyncio.Lock()
+        _session_event_locks[exam_session_id] = lock
+    return lock
+
+
+async def clear_exam_proctoring_cache(exam_session_id: str) -> None:
+    """Release ephemeral CV temporal tracking and async locks when an exam ends."""
+    _session_event_locks.pop(exam_session_id, None)
+    if _embedded_pipeline is not None:
+        _embedded_pipeline.tracker.clear_session(exam_session_id)
+    settings = get_settings()
+    if settings.CV_SERVICE_MODE == "service":
+        try:
+            async with httpx.AsyncClient(timeout=3.0) as client:
+                await client.delete(
+                    f"{settings.CV_SERVICE_URL}/session/{exam_session_id}",
+                    headers={"X-CV-Key": settings.CV_SERVICE_API_KEY},
+                )
+        except Exception:
+            pass
 
 
 def get_cv_pipeline() -> ProctoringFramePipeline:
@@ -175,9 +212,10 @@ async def _run_cv_analysis(session_id: str, frame_base64: str, track_temporal: b
     return await asyncio.to_thread(pipeline.analyze_base64_frame, session_id, frame_base64, track_temporal)
 
 
-async def run_camera_check(frame_base64: str) -> CameraCheckResponse:
+async def run_camera_check(frame_base64: str, user_id: str = "") -> CameraCheckResponse:
     """Pre-exam camera & face verification (ephemeral, no session mutation)."""
     res = await _run_cv_analysis("precheck", frame_base64, track_temporal=False)
+    verified = bool(res.camera_ok and not res.obstruction_detected and not res.frozen_frame_detected and res.faces_detected == 1)
     if not res.camera_ok or res.obstruction_detected:
         msg = "Camera obstructed or lighting is too dim. Please uncover your lens and improve lighting."
     elif res.faces_detected == 0:
@@ -187,13 +225,15 @@ async def run_camera_check(frame_base64: str) -> CameraCheckResponse:
     else:
         msg = "Camera and single-face visibility verified."
 
+    token = create_camera_check_token(user_id) if (verified and user_id) else None
     return CameraCheckResponse(
-        camera_ok=res.camera_ok and res.faces_detected == 1,
+        camera_ok=verified,
         faces_detected=res.faces_detected,
         lighting_ok=res.lighting_ok,
         obstruction_detected=res.obstruction_detected,
         head_pose=res.head_pose,
         message=msg,
+        camera_check_token=token,
     )
 
 
@@ -227,6 +267,8 @@ async def ensure_proctoring_session(
         "tab_switch_count": 0,
         "fullscreen_exit_count": 0,
         "camera_warning_count": 0,
+        "audio_warning_count": 0,
+        "camera_presence_ok": camera_connected,
         "event_counts": {},
         "risk_score": 0,
         "risk_level": "normal",
@@ -245,6 +287,10 @@ async def record_consent(user: Dict[str, Any], req: ProctoringConsentRequest) ->
     exam_sess = await db["examination_sessions"].find_one({"_id": oid(req.exam_session_id, "exam_session_id")})
     if not exam_sess or exam_sess["user_id"] != str(user["_id"]):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Examination session not found")
+    if exam_sess["status"] != "in_progress":
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cannot modify consent on inactive examination")
+    if not req.monitoring_consent_accepted:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Monitoring consent cannot be revoked mid-examination")
 
     now = datetime.now(timezone.utc)
     await db["proctoring_sessions"].update_one(
@@ -280,8 +326,14 @@ CAMERA_MALPRACTICE_MESSAGES: Dict[str, str] = {
     "face_absent_prolonged": "Candidate face missing from camera view for an extended period.",
     "camera_interruption": "Camera stream interrupted, covered, or frozen.",
     "camera_permission_revoked": "Webcam permission was revoked or camera disconnected.",
+    "camera_covered": "Camera lens is covered or obstructed. Uncover your webcam to continue.",
     "head_pose_away_prolonged": "Repeated head orientation away from the screen detected.",
     "gaze_away_prolonged": "Sustained eye gaze away from the examination screen detected.",
+}
+
+AUDIO_MALPRACTICE_MESSAGES: Dict[str, str] = {
+    "background_audio_detected": "Background speech or vocal sound detected near the microphone while answering.",
+    "mic_permission_revoked": "Microphone stream was muted, disconnected, or permission revoked.",
 }
 
 
@@ -354,6 +406,8 @@ async def _append_proctoring_event(
         inc_fields["device_alerts"] = 1
     if event_type in CAMERA_MALPRACTICE_MESSAGES:
         inc_fields["camera_warning_count"] = 1
+    if event_type in AUDIO_MALPRACTICE_MESSAGES:
+        inc_fields["audio_warning_count"] = 1
 
     await db["proctoring_sessions"].update_one(
         {"_id": proctor_doc["_id"]},
@@ -388,14 +442,25 @@ async def _append_proctoring_event(
 
 def _evaluate_policy_action(proctor_doc: Dict[str, Any], exam_sess: Dict[str, Any], new_score: int, event_type: str) -> str:
     policy = exam_sess.get("proctoring_policy", {})
-    if event_type in {"tab_switch", "browser_minimized"} and policy.get("auto_submit_on_tab_switch", True):
-        return "auto_submit"
-    if policy.get("auto_submit_on_high_risk") and new_score >= int(policy.get("high_risk_threshold", 85)):
-        return "auto_submit"
+    if event_type in {"tab_switch", "browser_minimized"}:
+        tabs_now = int(proctor_doc.get("tab_switch_count", 0)) + 1
+        max_tabs = int(policy.get("max_tab_switches", 1))
+        if policy.get("auto_submit_on_tab_switch", True) or tabs_now >= max_tabs:
+            return "auto_submit"
+    if event_type == "fullscreen_exit":
+        fs_now = int(proctor_doc.get("fullscreen_exit_count", 0)) + 1
+        if fs_now >= int(policy.get("max_fullscreen_exits", 4)):
+            return "auto_submit"
+    if event_type in AUDIO_MALPRACTICE_MESSAGES:
+        max_audio = int(policy.get("max_audio_warnings", 2))
+        audio_now = int(proctor_doc.get("audio_warning_count", 0)) + 1
+        return "auto_submit" if audio_now >= max_audio else "warning"
     if event_type in CAMERA_MALPRACTICE_MESSAGES:
         max_warnings = int(policy.get("max_camera_warnings", 3))
         warnings_now = int(proctor_doc.get("camera_warning_count", 0)) + 1
         return "auto_submit" if warnings_now >= max_warnings else "warning"
+    if policy.get("auto_submit_on_high_risk") and new_score >= int(policy.get("high_risk_threshold", 85)):
+        return "auto_submit"
     if new_score >= 70:
         return "admin_review_flagged"
     if new_score >= 40:
@@ -416,69 +481,120 @@ async def _trigger_auto_submit(exam_session_id: str, user: Dict[str, Any], reaso
 
 async def process_browser_event(user: Dict[str, Any], req: BrowserEventRequest) -> Dict[str, Any]:
     db = get_database()
-    exam_sess = await db["examination_sessions"].find_one({"_id": oid(req.exam_session_id, "exam_session_id")})
-    if not exam_sess or exam_sess["user_id"] != str(user["_id"]):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Examination session not found")
-    if exam_sess["status"] != "in_progress":
-        return {"logged": False, "reason": "session_not_active"}
+    async with _get_session_lock(req.exam_session_id):
+        exam_sess = await db["examination_sessions"].find_one({"_id": oid(req.exam_session_id, "exam_session_id")})
+        if not exam_sess or exam_sess["user_id"] != str(user["_id"]):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Examination session not found")
+        if exam_sess["status"] != "in_progress":
+            return {"logged": False, "reason": "session_not_active"}
 
-    proctor_id = await ensure_proctoring_session(
-        exam_session_id=req.exam_session_id,
-        user_id=str(user["_id"]),
-        camera_connected=exam_sess.get("webcam_enabled", False),
-        consent_granted=exam_sess.get("proctoring_consent", False),
-        assessment_title=exam_sess.get("assessment_title", "Assessment"),
-    )
-    proctor_doc = await db["proctoring_sessions"].find_one({"_id": oid(proctor_id)})
-    policy = exam_sess.get("proctoring_policy", {})
-    is_tab_termination = req.event_type in {"tab_switch", "browser_minimized"} and policy.get("auto_submit_on_tab_switch", True)
-
-    outcome = await _append_proctoring_event(
-        proctor_doc,
-        exam_sess,
-        req.event_type,
-        "browser",
-        req.details,
-        bypass_dedup=is_tab_termination,
-    )
-    if not outcome:
-        return {"logged": False, "deduplicated": True, "risk_score": proctor_doc["risk_score"], "risk_level": proctor_doc["risk_level"]}
-
-    action = _evaluate_policy_action(proctor_doc, exam_sess, outcome["risk_score"], req.event_type)
-    auto_submitted = False
-    warning_msg: Optional[str] = None
-    max_cam_warnings = int(policy.get("max_camera_warnings", 3))
-    cam_warnings = int(proctor_doc.get("camera_warning_count", 0)) + (1 if req.event_type in CAMERA_MALPRACTICE_MESSAGES else 0)
-
-    if action == "auto_submit":
-        reason = (
-            "tab_switch_violation"
-            if req.event_type in {"tab_switch", "browser_minimized"}
-            else "camera_malpractice_limit_exceeded"
-            if req.event_type in CAMERA_MALPRACTICE_MESSAGES
-            else "high_risk_threshold_exceeded"
+        proctor_id = await ensure_proctoring_session(
+            exam_session_id=req.exam_session_id,
+            user_id=str(user["_id"]),
+            camera_connected=exam_sess.get("webcam_enabled", False),
+            consent_granted=exam_sess.get("proctoring_consent", False),
+            assessment_title=exam_sess.get("assessment_title", "Assessment"),
         )
-        await _trigger_auto_submit(req.exam_session_id, user, reason)
-        auto_submitted = True
-        warning_msg = (
-            "Tab switching detected. Examination ended and auto-submitted."
-            if reason == "tab_switch_violation"
-            else f"Camera malpractice warning {cam_warnings}/{max_cam_warnings} reached. Examination cancelled and auto-submitted."
+        proctor_doc = await db["proctoring_sessions"].find_one({"_id": oid(proctor_id)})
+        policy = exam_sess.get("proctoring_policy", {})
+        is_immediate_event = (
+            (req.event_type in {"tab_switch", "browser_minimized"} and policy.get("auto_submit_on_tab_switch", True))
+            or req.event_type in {
+                "background_audio_detected",
+                "camera_permission_revoked",
+                "camera_covered",
+                "mic_permission_revoked",
+            }
         )
-    elif req.event_type in CAMERA_MALPRACTICE_MESSAGES:
-        warning_msg = f"Camera Warning ({cam_warnings}/{max_cam_warnings}): {CAMERA_MALPRACTICE_MESSAGES[req.event_type]}"
 
-    return {
-        "logged": True,
-        "event": outcome["event"],
-        "risk_score": outcome["risk_score"],
-        "risk_level": outcome["risk_level"],
-        "recommended_action": action,
-        "auto_submitted": auto_submitted,
-        "camera_warning_count": cam_warnings,
-        "max_camera_warnings": max_cam_warnings,
-        "warning_message": warning_msg,
-    }
+        # Lock exam continuation immediately if camera access is revoked or camera lens is covered
+        if req.event_type in {"camera_permission_revoked", "camera_covered"}:
+            lock_reason = (
+                CAMERA_MALPRACTICE_MESSAGES.get(req.event_type)
+                or "Camera presence required: uncover lens and restore webcam stream to continue."
+            )
+            await db["examination_sessions"].update_one(
+                {"_id": exam_sess["_id"], "status": "in_progress"},
+                {"$set": {"camera_locked": True, "camera_lock_reason": lock_reason}},
+            )
+            await db["proctoring_sessions"].update_one(
+                {"_id": proctor_doc["_id"]},
+                {"$set": {"camera_connected": False, "camera_presence_ok": False}},
+            )
+
+        outcome = await _append_proctoring_event(
+            proctor_doc,
+            exam_sess,
+            req.event_type,
+            "browser",
+            req.details,
+            bypass_dedup=is_immediate_event,
+        )
+        if not outcome:
+            return {"logged": False, "deduplicated": True, "risk_score": proctor_doc["risk_score"], "risk_level": proctor_doc["risk_level"]}
+
+        action = _evaluate_policy_action(proctor_doc, exam_sess, outcome["risk_score"], req.event_type)
+        auto_submitted = False
+        warning_msg: Optional[str] = None
+        max_cam_warnings = int(policy.get("max_camera_warnings", 3))
+        cam_warnings = int(proctor_doc.get("camera_warning_count", 0)) + (1 if req.event_type in CAMERA_MALPRACTICE_MESSAGES else 0)
+        max_audio_warnings = int(policy.get("max_audio_warnings", 2))
+        audio_warnings = int(proctor_doc.get("audio_warning_count", 0)) + (1 if req.event_type in AUDIO_MALPRACTICE_MESSAGES else 0)
+
+        if req.event_type in AUDIO_MALPRACTICE_MESSAGES:
+            await db["examination_sessions"].update_one(
+                {"_id": exam_sess["_id"]},
+                {"$set": {"audio_warning_count": audio_warnings}},
+            )
+
+        if action == "auto_submit":
+            reason = (
+                "tab_switch_violation"
+                if req.event_type in {"tab_switch", "browser_minimized"}
+                else "background_audio_violation"
+                if req.event_type in AUDIO_MALPRACTICE_MESSAGES
+                else "fullscreen_limit_exceeded"
+                if req.event_type == "fullscreen_exit"
+                else "camera_malpractice_limit_exceeded"
+                if req.event_type in CAMERA_MALPRACTICE_MESSAGES
+                else "high_risk_threshold_exceeded"
+            )
+            await _trigger_auto_submit(req.exam_session_id, user, reason)
+            auto_submitted = True
+            if reason == "tab_switch_violation":
+                warning_msg = "Tab switching detected. Examination ended and auto-submitted."
+            elif reason == "background_audio_violation":
+                warning_msg = (
+                    f"Audio Warning ({audio_warnings}/{max_audio_warnings}): Background voice or speech detected repeatedly. "
+                    "Examination cancelled and auto-submitted."
+                )
+            elif reason == "fullscreen_limit_exceeded":
+                warning_msg = "Maximum fullscreen exits exceeded. Examination ended and auto-submitted."
+            elif reason == "camera_malpractice_limit_exceeded":
+                warning_msg = f"Camera malpractice warning {cam_warnings}/{max_cam_warnings} reached. Examination cancelled and auto-submitted."
+            else:
+                warning_msg = "High integrity risk threshold exceeded. Examination ended and auto-submitted."
+        elif req.event_type in AUDIO_MALPRACTICE_MESSAGES:
+            warning_msg = (
+                f"Audio Warning ({audio_warnings}/{max_audio_warnings}): {AUDIO_MALPRACTICE_MESSAGES[req.event_type]} "
+                f"Any further background sound will cancel and auto-submit your exam."
+            )
+        elif req.event_type in CAMERA_MALPRACTICE_MESSAGES:
+            warning_msg = f"Camera Warning ({cam_warnings}/{max_cam_warnings}): {CAMERA_MALPRACTICE_MESSAGES[req.event_type]}"
+
+        return {
+            "logged": True,
+            "event": outcome["event"],
+            "risk_score": outcome["risk_score"],
+            "risk_level": outcome["risk_level"],
+            "recommended_action": action,
+            "auto_submitted": auto_submitted,
+            "camera_warning_count": cam_warnings,
+            "max_camera_warnings": max_cam_warnings,
+            "audio_warning_count": audio_warnings,
+            "max_audio_warnings": max_audio_warnings,
+            "warning_message": warning_msg,
+        }
 
 
 async def process_cv_frame(user: Dict[str, Any], req: FrameAnalyzeRequest) -> Dict[str, Any]:
@@ -492,68 +608,106 @@ async def process_cv_frame(user: Dict[str, Any], req: FrameAnalyzeRequest) -> Di
     if exam_sess["status"] != "in_progress":
         return {"processed": False, "reason": "session_not_active"}
 
-    proctor_id = await ensure_proctoring_session(
-        exam_session_id=req.exam_session_id,
-        user_id=str(user["_id"]),
-        camera_connected=True,
-        consent_granted=True,
-        assessment_title=exam_sess.get("assessment_title", "Assessment"),
-    )
-    proctor_doc = await db["proctoring_sessions"].find_one({"_id": oid(proctor_id)})
-    if not proctor_doc.get("consent_granted"):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Proctoring consent not recorded for session")
-
     cv_res = await _run_cv_analysis(req.exam_session_id, req.frame_base64, track_temporal=True)
-    now = datetime.now(timezone.utc)
-    await db["proctoring_sessions"].update_one(
-        {"_id": proctor_doc["_id"]},
-        {
-            "$set": {
-                "camera_connected": cv_res.camera_ok,
-                "face_status": cv_res.face_status,
-                "faces_detected": cv_res.faces_detected,
-                "head_pose": cv_res.head_pose,
-                "gaze_status": cv_res.gaze_status,
-                "updated_at": now,
-            }
-        },
+    person_verified = bool(
+        cv_res.camera_ok
+        and not cv_res.obstruction_detected
+        and not cv_res.frozen_frame_detected
+        and cv_res.faces_detected == 1
+    )
+    lock_reason: Optional[str] = None
+    if not person_verified:
+        if cv_res.obstruction_detected or not cv_res.camera_ok or cv_res.frozen_frame_detected:
+            lock_reason = "Camera feed appears covered, obstructed, or frozen. Uncover your camera with proper lighting to continue."
+        elif cv_res.faces_detected == 0:
+            lock_reason = "No candidate face visible on camera. Position your face clearly in view to continue."
+        elif cv_res.faces_detected > 1:
+            lock_reason = "Multiple people detected in camera view. Ensure only you are in front of the webcam to continue."
+
+    policy = exam_sess.get("proctoring_policy", {})
+    enforce_presence = bool(
+        policy.get("require_camera_presence", True)
+        and (policy.get("webcam_required", False) or exam_sess.get("webcam_enabled", False))
     )
 
-    latest_risk = int(proctor_doc.get("risk_score", 0))
-    latest_level = proctor_doc.get("risk_level", "normal")
-    emitted_events = []
-    policy = exam_sess.get("proctoring_policy", {})
-    max_cam_warnings = int(policy.get("max_camera_warnings", 3))
-    cam_warnings = int(proctor_doc.get("camera_warning_count", 0))
-    recommended_action = "logged"
-    warning_message: Optional[str] = None
-    auto_submitted = False
+    async with _get_session_lock(req.exam_session_id):
+        exam_sess = await db["examination_sessions"].find_one({"_id": oid(req.exam_session_id, "exam_session_id")})
+        if not exam_sess or exam_sess["status"] != "in_progress":
+            return {"processed": False, "reason": "session_not_active"}
 
-    for ev in cv_res.events:
-        proctor_doc = await db["proctoring_sessions"].find_one({"_id": proctor_doc["_id"]})
-        outcome = await _append_proctoring_event(proctor_doc, exam_sess, ev.event_type, "computer_vision", ev.details)
-        if outcome:
-            latest_risk = outcome["risk_score"]
-            latest_level = outcome["risk_level"]
-            emitted_events.append(outcome["event"])
-            if ev.event_type in CAMERA_MALPRACTICE_MESSAGES:
-                cam_warnings = int(proctor_doc.get("camera_warning_count", 0)) + 1
-                base_msg = CAMERA_MALPRACTICE_MESSAGES[ev.event_type]
-                if cam_warnings >= max_cam_warnings:
-                    recommended_action = "auto_submit"
-                    warning_message = (
-                        f"Camera Warning ({cam_warnings}/{max_cam_warnings}): {base_msg} "
-                        "Maximum camera malpractice warnings exceeded. Examination cancelled and auto-submitted."
-                    )
-                    if not auto_submitted:
+        proctor_id = await ensure_proctoring_session(
+            exam_session_id=req.exam_session_id,
+            user_id=str(user["_id"]),
+            camera_connected=True,
+            consent_granted=True,
+            assessment_title=exam_sess.get("assessment_title", "Assessment"),
+        )
+        proctor_doc = await db["proctoring_sessions"].find_one({"_id": oid(proctor_id)})
+        if not proctor_doc.get("consent_granted"):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Proctoring consent not recorded for session")
+
+        now = datetime.now(timezone.utc)
+        await db["proctoring_sessions"].update_one(
+            {"_id": proctor_doc["_id"]},
+            {
+                "$set": {
+                    "camera_connected": cv_res.camera_ok,
+                    "camera_presence_ok": person_verified,
+                    "face_status": cv_res.face_status,
+                    "faces_detected": cv_res.faces_detected,
+                    "head_pose": cv_res.head_pose,
+                    "gaze_status": cv_res.gaze_status,
+                    "updated_at": now,
+                }
+            },
+        )
+
+        if enforce_presence:
+            await db["examination_sessions"].update_one(
+                {"_id": exam_sess["_id"], "status": "in_progress"},
+                {"$set": {"camera_locked": not person_verified, "camera_lock_reason": lock_reason}},
+            )
+
+        latest_risk = int(proctor_doc.get("risk_score", 0))
+        latest_level = proctor_doc.get("risk_level", "normal")
+        emitted_events = []
+        max_cam_warnings = int(policy.get("max_camera_warnings", 3))
+        cam_warnings = int(proctor_doc.get("camera_warning_count", 0))
+        recommended_action = "logged"
+        warning_message: Optional[str] = None
+        auto_submitted = False
+
+        for ev in cv_res.events:
+            proctor_doc = await db["proctoring_sessions"].find_one({"_id": proctor_doc["_id"]})
+            outcome = await _append_proctoring_event(proctor_doc, exam_sess, ev.event_type, "computer_vision", ev.details)
+            if outcome:
+                latest_risk = outcome["risk_score"]
+                latest_level = outcome["risk_level"]
+                emitted_events.append(outcome["event"])
+                action = _evaluate_policy_action(proctor_doc, exam_sess, latest_risk, ev.event_type)
+                if ev.event_type in CAMERA_MALPRACTICE_MESSAGES:
+                    cam_warnings = int(proctor_doc.get("camera_warning_count", 0)) + 1
+                    base_msg = CAMERA_MALPRACTICE_MESSAGES[ev.event_type]
+                    if action == "auto_submit" or cam_warnings >= max_cam_warnings:
+                        recommended_action = "auto_submit"
+                        warning_message = (
+                            f"Camera Warning ({cam_warnings}/{max_cam_warnings}): {base_msg} "
+                            "Maximum camera malpractice warnings exceeded. Examination cancelled and auto-submitted."
+                        )
                         await _trigger_auto_submit(req.exam_session_id, user, "camera_malpractice_limit_exceeded")
                         auto_submitted = True
-                else:
+                        break
                     recommended_action = "warning"
                     warning_message = (
                         f"Camera Warning ({cam_warnings}/{max_cam_warnings}): {base_msg} "
                         f"Exam will be cancelled and auto-submitted at {max_cam_warnings} warnings."
                     )
+                elif action == "auto_submit":
+                    recommended_action = "auto_submit"
+                    warning_message = "High integrity risk threshold exceeded. Examination cancelled and auto-submitted."
+                    await _trigger_auto_submit(req.exam_session_id, user, "high_risk_threshold_exceeded")
+                    auto_submitted = True
+                    break
 
     # Push live telemetry frame summary to connected admin dashboard
     await ws_manager.broadcast_event(
@@ -562,6 +716,7 @@ async def process_cv_frame(user: Dict[str, Any], req: FrameAnalyzeRequest) -> Di
             "type": "cv_telemetry",
             "exam_session_id": req.exam_session_id,
             "camera_connected": cv_res.camera_ok,
+            "camera_verified_person": person_verified,
             "face_status": cv_res.face_status,
             "faces_detected": cv_res.faces_detected,
             "head_pose": cv_res.head_pose,
@@ -575,7 +730,10 @@ async def process_cv_frame(user: Dict[str, Any], req: FrameAnalyzeRequest) -> Di
 
     return {
         "processed": True,
-        "analysis": cv_res.model_dump(),
+        "analysis": {**cv_res.model_dump(), "camera_verified_person": person_verified},
+        "camera_verified_person": person_verified,
+        "camera_locked": bool(enforce_presence and not person_verified),
+        "camera_lock_reason": lock_reason,
         "risk_score": latest_risk,
         "risk_level": latest_level,
         "emitted_events": emitted_events,

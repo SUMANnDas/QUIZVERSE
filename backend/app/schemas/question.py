@@ -4,6 +4,8 @@ from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.security.sanitizer import is_safe_image_data_url
+
 
 class QuestionOptionSchema(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -42,6 +44,15 @@ class QuestionCreate(BaseModel):
     def normalize_difficulty(cls, v: str) -> str:
         return v.strip().lower()
 
+    @field_validator("image_data_url")
+    @classmethod
+    def validate_image_uri(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or v == "":
+            return None
+        if not is_safe_image_data_url(v):
+            raise ValueError("image_data_url must be a valid base64 image data URI without scripts")
+        return v
+
 
 class QuestionUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -71,6 +82,15 @@ class QuestionUpdate(BaseModel):
     image_data_url: Optional[str] = Field(default=None, max_length=200000)
     validation_status: Optional[Literal["verified", "pending_review", "rejected"]] = None
     is_active: Optional[bool] = None
+
+    @field_validator("image_data_url")
+    @classmethod
+    def validate_update_image_uri(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or v == "":
+            return None
+        if not is_safe_image_data_url(v):
+            raise ValueError("image_data_url must be a valid base64 image data URI without scripts")
+        return v
 
 
 class QuestionPublicForExam(BaseModel):

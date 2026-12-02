@@ -71,6 +71,9 @@ export interface QuestionAdmin extends Omit<QuestionPublic, "question_id"> {
 export interface ProctoringPolicy {
   enabled: boolean;
   webcam_required: boolean;
+  require_camera_presence?: boolean;
+  audio_monitoring_required?: boolean;
+  max_audio_warnings?: number;
   desktop_only: boolean;
   fullscreen_required: boolean;
   auto_submit_on_tab_switch?: boolean;
@@ -132,6 +135,11 @@ export interface ExamSessionState {
   current_difficulty: string;
   proctoring_session_id?: string | null;
   proctoring_policy: ProctoringPolicy;
+  webcam_enabled?: boolean;
+  mic_enabled?: boolean;
+  camera_locked?: boolean;
+  camera_lock_reason?: string | null;
+  audio_warning_count?: number;
   questions: QuestionPublic[];
   answers: Record<string, AnswerRecordState>;
 }
@@ -203,9 +211,53 @@ export interface PersonalitySession {
   description: string;
   disclaimer: string;
   status: string;
+  scale_points?: 5 | 7;
   items: { item_id: string; statement: string; trait: string; assessment_type: string }[];
   responses: Record<string, number>;
+  context_tags?: Record<string, string>;
+  flagged_items?: string[];
   started_at: string;
+}
+
+export interface SharePublicPreview {
+  share_code: string;
+  title: string;
+  description: string;
+  target_kind: "assessment_template" | "custom_exam" | "question_set" | "personality";
+  creator_name: string;
+  assessment_id?: string | null;
+  personality_type?: string | null;
+  scale_points: number;
+  category: "general_knowledge" | "iq_reasoning" | "personality";
+  subcategory?: string | null;
+  subcategories: string[];
+  difficulty: string;
+  question_count: number;
+  duration_minutes: number;
+  exam_mode: "standard" | "adaptive" | "practice";
+  proctoring_policy: ProctoringPolicy;
+  attempts_count: number;
+  max_attempts?: number | null;
+  expires_at?: string | null;
+  is_active: boolean;
+  created_at: string;
+  preview_topics: string[];
+}
+
+export interface ShareRecord extends SharePublicPreview {
+  id: string;
+  created_by: string;
+  share_path: string;
+  share_url: string;
+}
+
+export interface SharePickerQuestion {
+  id: string;
+  statement: string;
+  category: string;
+  subcategory: string;
+  difficulty: string;
+  question_type: string;
 }
 
 export interface PersonalityProfile {

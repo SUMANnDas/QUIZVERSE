@@ -145,3 +145,37 @@ async def test_cv_microservice_endpoints_and_consent_guard() -> None:
         allowed = await client.post("/analyze-frame", json={"session_id": "s1", "frame_base64": b64, "consent_granted": True})
         assert allowed.status_code == 200
         assert allowed.json()["camera_ok"] is True
+
+
+@pytest.mark.asyncio
+async def test_covered_blurred_finger_camera_and_service_key_guard(monkeypatch) -> None:
+    pipeline = ProctoringFramePipeline()
+    # Smooth blurred warm frame simulating a finger pressed over the lens (not pitch black, near-zero edges)
+    finger_frame = np.full((240, 320, 3), (42, 48, 95), dtype=np.uint8)
+    finger_frame[:, :160] += 4
+    result = pipeline.analyze_bgr_frame("sess_finger", finger_frame, track_temporal=False)
+    assert result.camera_ok is False
+    assert result.obstruction_detected is True
+    assert result.face_status == "camera_error"
+    assert result.camera_verified_person is False
+
+    # Oversized decompression-bomb dimensions are rejected safely by decode_base64_frame guard
+    monkeypatch.setattr("computer_vision.detectors.camera_integrity.MAX_FRAME_DIM", 128)
+    oversized = _make_textured_frame(seed=55)
+    oversized_res = pipeline.analyze_base64_frame("sess_big", _encode_bgr_to_base64(oversized), track_temporal=False)
+    assert oversized_res.camera_ok is False
+    assert oversized_res.face_status == "camera_error"
+
+    # When CV_SERVICE_API_KEY is configured, /analyze-frame must enforce X-CV-Key fail-closed
+    monkeypatch.setenv("CV_SERVICE_API_KEY", "test-cv-secret-123")
+    transport = httpx.ASGITransport(app=app)
+    b64 = _encode_bgr_to_base64(_make_textured_frame(seed=77))
+    async with httpx.AsyncClient(transport=transport, base_url="http://cvtest") as client:
+        unauth = await client.post("/analyze-frame", json={"session_id": "s2", "frame_base64": b64, "consent_granted": True})
+        assert unauth.status_code == 401
+        auth = await client.post(
+            "/analyze-frame",
+            headers={"X-CV-Key": "test-cv-secret-123"},
+            json={"session_id": "s2", "frame_base64": b64, "consent_granted": True},
+        )
+        assert auth.status_code == 200

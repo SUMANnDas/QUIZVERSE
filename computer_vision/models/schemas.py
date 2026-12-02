@@ -42,6 +42,7 @@ class CVEvent(BaseModel):
 
 class FrameAnalysisResult(BaseModel):
     camera_ok: bool
+    camera_verified_person: bool = False
     obstruction_detected: bool = False
     frozen_frame_detected: bool = False
     lighting_ok: bool = True

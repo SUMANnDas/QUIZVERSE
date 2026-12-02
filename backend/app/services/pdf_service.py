@@ -1,6 +1,7 @@
 """Professional server-side PDF report generator using ReportLab."""
 
 import io
+from xml.sax.saxutils import escape as xml_escape
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -19,8 +20,8 @@ def generate_exam_result_pdf(result: ExamResultResponse, user_name: str) -> byte
 
     elements = [
         Paragraph("QUIZVERSE Assessment Scorecard", title_style),
-        Paragraph(f"Candidate: {user_name} | Assessment: {result.assessment_title}", styles["Normal"]),
-        Paragraph(f"Session ID: {result.session_id} | Mode: {result.exam_mode.title()} | Submitted: {result.submitted_at.strftime('%Y-%m-%d %H:%M UTC')}", styles["Normal"]),
+        Paragraph(f"Candidate: {xml_escape(user_name)} | Assessment: {xml_escape(result.assessment_title)}", styles["Normal"]),
+        Paragraph(f"Session ID: {xml_escape(result.session_id)} | Mode: {xml_escape(result.exam_mode.title())} | Submitted: {result.submitted_at.strftime('%Y-%m-%d %H:%M UTC')}", styles["Normal"]),
         Spacer(1, 14),
     ]
 
@@ -64,7 +65,7 @@ def generate_exam_result_pdf(result: ExamResultResponse, user_name: str) -> byte
 
     elements.append(Paragraph("Actionable Recommendations", h2_style))
     for s in result.improvement_suggestions:
-        elements.append(Paragraph(f"• {s}", styles["Normal"]))
+        elements.append(Paragraph(f"• {xml_escape(s)}", styles["Normal"]))
 
     doc.build(elements)
     return buf.getvalue()
@@ -79,16 +80,16 @@ def generate_personality_pdf(profile: PersonalityProfileResponse, user_name: str
 
     elements = [
         Paragraph("QUIZVERSE Personality Reflection Report", title_style),
-        Paragraph(f"Participant: {user_name} | Assessment: {profile.title}", styles["Normal"]),
+        Paragraph(f"Participant: {xml_escape(user_name)} | Assessment: {xml_escape(profile.title)}", styles["Normal"]),
         Paragraph(f"Generated: {profile.created_at.strftime('%Y-%m-%d %H:%M UTC')}", styles["Normal"]),
         Spacer(1, 10),
-        Paragraph(profile.overall_summary, styles["Normal"]),
+        Paragraph(xml_escape(profile.overall_summary), styles["Normal"]),
         Spacer(1, 10),
         Paragraph("Normalized Dimension Scores (0–100 Self-Report Scale)", h2_style),
     ]
 
     rows = [["Dimension", "Score", "Band", "Interpretation"]] + [
-        [t.trait, f"{t.score}", t.band, Paragraph(t.interpretation, styles["Normal"])] for t in profile.trait_scores
+        [t.trait, f"{t.score}", t.band, Paragraph(xml_escape(t.interpretation), styles["Normal"])] for t in profile.trait_scores
     ]
     tbl = Table(rows, colWidths=[115, 55, 70, 270])
     tbl.setStyle(
@@ -106,18 +107,18 @@ def generate_personality_pdf(profile: PersonalityProfileResponse, user_name: str
 
     elements.append(Paragraph("Strength Indicators", h2_style))
     for s in profile.strength_indicators:
-        elements.append(Paragraph(f"• {s}", styles["Normal"]))
+        elements.append(Paragraph(f"• {xml_escape(s)}", styles["Normal"]))
 
     elements.append(Paragraph("Work Environment Preferences", h2_style))
     for w in profile.work_environment_preferences:
-        elements.append(Paragraph(f"• {w}", styles["Normal"]))
+        elements.append(Paragraph(f"• {xml_escape(w)}", styles["Normal"]))
 
     elements.append(Paragraph("Development Areas", h2_style))
     for d in profile.development_areas:
-        elements.append(Paragraph(f"• {d}", styles["Normal"]))
+        elements.append(Paragraph(f"• {xml_escape(d)}", styles["Normal"]))
 
     elements.append(Spacer(1, 14))
-    elements.append(Paragraph(f"<i>{profile.disclaimer}</i>", styles["Normal"]))
+    elements.append(Paragraph(f"<i>{xml_escape(profile.disclaimer)}</i>", styles["Normal"]))
 
     doc.build(elements)
     return buf.getvalue()

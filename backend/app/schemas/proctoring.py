@@ -17,6 +17,7 @@ class CameraCheckResponse(BaseModel):
     obstruction_detected: bool
     head_pose: str
     message: str
+    camera_check_token: Optional[str] = None
 
 
 class ProctoringConsentRequest(BaseModel):
@@ -43,6 +44,9 @@ class BrowserEventRequest(BaseModel):
         "suspicious_navigation",
         "network_interruption",
         "camera_permission_revoked",
+        "background_audio_detected",
+        "mic_permission_revoked",
+        "camera_covered",
     ]
     details: Dict[str, Any] = Field(default_factory=dict)
 

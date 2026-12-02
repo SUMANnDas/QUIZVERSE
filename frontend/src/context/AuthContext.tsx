@@ -44,6 +44,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     void refreshUser();
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "qv_access_token" && !e.newValue) {
+        setUser(null);
+      } else if (e.key === "qv_access_token" && e.newValue) {
+        void refreshUser();
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
   }, [refreshUser]);
 
   const login = useCallback(async (email: string, password: string): Promise<User> => {

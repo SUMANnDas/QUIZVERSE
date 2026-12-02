@@ -1,15 +1,38 @@
+import { useEffect, useRef, useState } from "react";
 import type { QuestionPublic } from "../types";
 
 interface QuestionRendererProps {
   question: QuestionPublic;
   value: string | number | string[] | null | undefined;
   onChange: (newValue: string | number | string[]) => void;
+  disabled?: boolean;
 }
 
-export function QuestionRenderer({ question, value, onChange }: QuestionRendererProps) {
+export function QuestionRenderer({ question, value, onChange, disabled = false }: QuestionRendererProps) {
   const qtype = question.question_type;
+  const [draftText, setDraftText] = useState<string>(value === null || value === undefined ? "" : String(value));
+  const debounceRef = useRef<number | undefined>(undefined);
+  const lastCommittedRef = useRef<string>(value === null || value === undefined ? "" : String(value));
+
+  useEffect(() => {
+    const incoming = value === null || value === undefined ? "" : String(value);
+    setDraftText(incoming);
+    lastCommittedRef.current = incoming;
+    return () => {
+      if (debounceRef.current) window.clearTimeout(debounceRef.current);
+    };
+  }, [question.question_id, value]);
+
+  const commitDraft = (nextVal: string) => {
+    if (debounceRef.current) window.clearTimeout(debounceRef.current);
+    if (nextVal !== lastCommittedRef.current && nextVal.trim() !== "") {
+      lastCommittedRef.current = nextVal;
+      onChange(nextVal);
+    }
+  };
 
   const toggleMultiOption = (optId: string) => {
+    if (disabled) return;
     const current = Array.isArray(value) ? value : [];
     if (current.includes(optId)) {
       onChange(current.filter((id) => id !== optId));
@@ -58,8 +81,9 @@ export function QuestionRenderer({ question, value, onChange }: QuestionRenderer
               <button
                 key={opt.id}
                 type="button"
+                disabled={disabled}
                 onClick={() => onChange(opt.id)}
-                className={`w-full flex items-center gap-3.5 rounded-xl border p-4 text-left transition-colors ${
+                className={`w-full flex items-center gap-3.5 rounded-xl border p-4 text-left transition-colors disabled:opacity-50 ${
                   selected
                     ? "border-blue-600 bg-blue-50/70 text-slate-900 ring-1 ring-blue-600"
                     : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
@@ -96,6 +120,7 @@ export function QuestionRenderer({ question, value, onChange }: QuestionRenderer
               >
                 <input
                   type="checkbox"
+                  disabled={disabled}
                   checked={checked}
                   onChange={() => toggleMultiOption(opt.id)}
                   className="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
@@ -108,18 +133,40 @@ export function QuestionRenderer({ question, value, onChange }: QuestionRenderer
       )}
 
       {(qtype === "numerical" || qtype === "sequence") && (
-        <div className="max-w-sm space-y-2">
+        <div className="max-w-md space-y-2.5">
           <label className="block text-xs font-medium uppercase tracking-wider text-slate-500">
             {qtype === "numerical" ? "Enter numerical value" : "Enter next term in sequence"}
           </label>
-          <input
-            type={qtype === "numerical" ? "number" : "text"}
-            step="any"
-            value={value === null || value === undefined ? "" : String(value)}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={qtype === "numerical" ? "e.g. 42" : "e.g. 95 or F"}
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-base text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
-          />
+          <div className="flex items-center gap-2">
+            <input
+              type={qtype === "numerical" ? "number" : "text"}
+              step="any"
+              disabled={disabled}
+              value={draftText}
+              onChange={(e) => {
+                const v = e.target.value;
+                setDraftText(v);
+                if (debounceRef.current) window.clearTimeout(debounceRef.current);
+                debounceRef.current = window.setTimeout(() => {
+                  commitDraft(v);
+                }, 850);
+              }}
+              onBlur={() => commitDraft(draftText)}
+              placeholder={qtype === "numerical" ? "e.g. 42" : "e.g. 95 or F"}
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-base text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:opacity-50"
+            />
+            <button
+              type="button"
+              disabled={disabled || draftText.trim() === ""}
+              onClick={() => commitDraft(draftText)}
+              className="shrink-0 rounded-xl bg-slate-900 px-4 py-3 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+            >
+              Save
+            </button>
+          </div>
+          <p className="text-[11px] text-slate-500">
+            Automatically saves shortly after you finish typing, or click Save immediately.
+          </p>
         </div>
       )}
     </div>

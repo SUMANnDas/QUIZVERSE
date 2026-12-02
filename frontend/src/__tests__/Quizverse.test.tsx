@@ -10,6 +10,8 @@ import { AssessmentSelectionPage } from "../pages/AssessmentSelectionPage";
 import { LiveExamPage } from "../pages/LiveExamPage";
 import { ExamResultPage } from "../pages/ExamResultPage";
 import { UserDashboardPage } from "../pages/UserDashboardPage";
+import { SharedExamInvitePage } from "../pages/SharedExamInvitePage";
+import { PersonalityExamPage } from "../pages/PersonalityExamPage";
 
 // Mock ResizeObserver for Recharts in jsdom
 globalThis.ResizeObserver = class {
@@ -372,5 +374,174 @@ describe("QUIZVERSE Frontend Workflows", () => {
     document.dispatchEvent(new Event("visibilitychange"));
 
     await waitFor(() => expect(screen.getByText("Exam Auto Submitted Result Page")).toBeInTheDocument());
+  });
+
+  it("locks exam when webcam presence is missing on mandatory-camera sessions", async () => {
+    localStorage.setItem("qv_access_token", "tok");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (url.includes("/auth/me")) {
+          return Promise.resolve(new Response(JSON.stringify({ id: "u1", full_name: "Ada", email: "ada@test.com", role: "user", status: "active", email_verified: true, preferred_difficulty: "medium", created_at: new Date().toISOString() }), { status: 200 }));
+        }
+        if (url.includes("/exams/scam")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                session_id: "scam",
+                assessment_title: "Strict Presence Exam",
+                category: "general_knowledge",
+                exam_mode: "standard",
+                status: "in_progress",
+                started_at: new Date().toISOString(),
+                expires_at: new Date(Date.now() + 600_000).toISOString(),
+                remaining_seconds: 600,
+                total_questions: 1,
+                current_difficulty: "medium",
+                proctoring_policy: {
+                  enabled: true,
+                  webcam_required: true,
+                  require_camera_presence: true,
+                  audio_monitoring_required: true,
+                  max_audio_warnings: 2,
+                  desktop_only: false,
+                  fullscreen_required: false,
+                  auto_submit_on_tab_switch: true,
+                  max_camera_warnings: 3,
+                  max_tab_switches: 1,
+                  max_fullscreen_exits: 4,
+                  auto_submit_on_high_risk: false,
+                  high_risk_threshold: 85,
+                },
+                questions: [
+                  {
+                    question_id: "q1",
+                    statement: "Protected Question Under Camera Lock",
+                    category: "general_knowledge",
+                    subcategory: "Science",
+                    difficulty: "easy",
+                    question_type: "true_false",
+                    options: [{ id: "true", text: "True" }, { id: "false", text: "False" }],
+                    time_recommendation_sec: 45,
+                    tags: [],
+                  },
+                ],
+                answers: {},
+              }),
+              { status: 200 }
+            )
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+      })
+    );
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/exam/:sessionId" element={<LiveExamPage />} />
+      </Routes>,
+      ["/exam/scam"]
+    );
+
+    await waitFor(() => expect(screen.getByTestId("camera-presence-lock-overlay")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: /Submit/i })).toBeDisabled();
+  });
+
+  it("renders SharedExamInvitePage preview and dark 7-point PersonalityExamPage controls", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (url.includes("/shares/INV123")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                share_code: "INV123",
+                target_kind: "question_set",
+                title: "Shared Reasoning Invite",
+                description: "Candidate screening link",
+                category: "iq_reasoning",
+                subcategories: ["Logical Reasoning"],
+                preview_topics: ["Logical Reasoning"],
+                difficulty: "mixed",
+                question_count: 8,
+                duration_minutes: 15,
+                exam_mode: "standard",
+                creator_name: "Proctor Admin",
+                proctoring_policy: {
+                  enabled: true,
+                  webcam_required: true,
+                  require_camera_presence: true,
+                  audio_monitoring_required: true,
+                  max_audio_warnings: 2,
+                  desktop_only: false,
+                  fullscreen_required: true,
+                  max_tab_switches: 1,
+                  max_fullscreen_exits: 4,
+                  auto_submit_on_high_risk: false,
+                  high_risk_threshold: 85,
+                },
+                attempt_count: 0,
+                is_active: true,
+              }),
+              { status: 200 }
+            )
+          );
+        }
+        if (url.includes("/auth/me")) {
+          return Promise.resolve(new Response(JSON.stringify({ id: "u1", full_name: "Ada", email: "ada@test.com", role: "user", status: "active", email_verified: true, preferred_difficulty: "medium", created_at: new Date().toISOString() }), { status: 200 }));
+        }
+        if (url.includes("/personality/ps1")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                session_id: "ps1",
+                assessment_type: "big_five",
+                title: "Big Five Personality Assessment",
+                description: "Explore five personality dimensions.",
+                disclaimer: "Non-clinical self-reflection.",
+                status: "in_progress",
+                scale_points: 7,
+                items: [
+                  {
+                    item_id: "bf1",
+                    statement: "I enjoy exploring unfamiliar abstract ideas.",
+                    trait: "Openness",
+                    assessment_type: "big_five",
+                  },
+                ],
+                responses: {},
+                context_tags: {},
+                flagged_items: [],
+                started_at: new Date().toISOString(),
+              }),
+              { status: 200 }
+            )
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+      })
+    );
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/invite/:shareCode" element={<SharedExamInvitePage />} />
+      </Routes>,
+      ["/invite/INV123"]
+    );
+
+    await waitFor(() => expect(screen.getByText("Shared Reasoning Invite")).toBeInTheDocument());
+    expect(screen.getByText(/Prepared by/i)).toBeInTheDocument();
+    expect(screen.getByText("Proctor Admin")).toBeInTheDocument();
+
+    localStorage.setItem("qv_access_token", "tok");
+    renderWithProviders(
+      <Routes>
+        <Route path="/personality/:sessionId" element={<PersonalityExamPage />} />
+      </Routes>,
+      ["/personality/ps1"]
+    );
+
+    await waitFor(() => expect(screen.getByText("I enjoy exploring unfamiliar abstract ideas.")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: /Slightly Agree/i })).toBeInTheDocument();
   });
 });

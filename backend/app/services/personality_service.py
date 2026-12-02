@@ -1,7 +1,7 @@
 """Personality Assessment Engine: 8 non-clinical Likert assessments with reverse scoring and 0-100 trait normalization."""
 
 from datetime import datetime, timezone
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 import uuid
 from fastapi import HTTPException, status
 
@@ -35,6 +35,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "bf_8", "trait": "Agreeableness", "reverse": True, "statement": "I tend to prioritize winning an argument over maintaining harmony in a group."},
         {"item_id": "bf_9", "trait": "Neuroticism", "reverse": False, "statement": "I frequently feel anxious or overwhelmed when facing unexpected setbacks."},
         {"item_id": "bf_10", "trait": "Neuroticism", "reverse": True, "statement": "I stay calm and emotionally steady even under tight pressure or criticism."},
+        {"item_id": "bf_11", "trait": "Openness", "reverse": False, "statement": "I enjoy connecting philosophical ideas or creative concepts from fields outside my main routine."},
+        {"item_id": "bf_12", "trait": "Conscientiousness", "reverse": False, "statement": "I verify quality details carefully before considering an important deliverable complete."},
     ],
     "work_style": [
         {"item_id": "ws_1", "trait": "Autonomy", "reverse": False, "statement": "I perform best when given clear outcomes and the freedom to choose my own execution path."},
@@ -47,6 +49,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "ws_8", "trait": "Deep Focus", "reverse": True, "statement": "I prefer switching frequently between short, varied tasks throughout the day."},
         {"item_id": "ws_9", "trait": "Adaptability", "reverse": False, "statement": "I adjust quickly when project scope or constraints change mid-sprint."},
         {"item_id": "ws_10", "trait": "Adaptability", "reverse": True, "statement": "Sudden changes to an established plan usually disrupt my momentum significantly."},
+        {"item_id": "ws_11", "trait": "Autonomy", "reverse": False, "statement": "I proactively resolve workflow blockers independently before escalating to managers."},
+        {"item_id": "ws_12", "trait": "Deep Focus", "reverse": False, "statement": "I mute notifications and batch communications to protect uninterrupted problem-solving time."},
     ],
     "leadership_style": [
         {"item_id": "ls_1", "trait": "Visionary", "reverse": False, "statement": "I naturally frame tasks around long-term purpose and future possibilities."},
@@ -59,6 +63,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "ls_8", "trait": "Analytical", "reverse": True, "statement": "I prefer relying on gut instinct over spreadsheets when setting team direction."},
         {"item_id": "ls_9", "trait": "Decisive", "reverse": False, "statement": "When time is limited, I comfortably take ownership of tough calls."},
         {"item_id": "ls_10", "trait": "Decisive", "reverse": True, "statement": "I tend to delay final choices until every possible ambiguity is eliminated."},
+        {"item_id": "ls_11", "trait": "Coaching", "reverse": False, "statement": "I tailor delegation to stretch teammates into higher-responsibility roles."},
+        {"item_id": "ls_12", "trait": "Visionary", "reverse": False, "statement": "I inspire alignment during uncertainty by articulating why our work matters long term."},
     ],
     "communication_style": [
         {"item_id": "cs_1", "trait": "Assertiveness", "reverse": False, "statement": "I state my views and boundaries directly even when addressing senior stakeholders."},
@@ -71,6 +77,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "cs_8", "trait": "Diplomacy", "reverse": True, "statement": "I deliver blunt critiques regardless of how they might land emotionally."},
         {"item_id": "cs_9", "trait": "Expressiveness", "reverse": False, "statement": "I use enthusiasm and storytelling to keep listeners engaged."},
         {"item_id": "cs_10", "trait": "Expressiveness", "reverse": True, "statement": "My communication style is strictly matter-of-fact with minimal personal warmth."},
+        {"item_id": "cs_11", "trait": "Clarity", "reverse": False, "statement": "I distill complex technical trade-offs into crisp plain-language takeaways for non-specialists."},
+        {"item_id": "cs_12", "trait": "Active Listening", "reverse": False, "statement": "I ask open clarifying questions before reacting to unexpected feedback."},
     ],
     "decision_making": [
         {"item_id": "dm_1", "trait": "Analytical", "reverse": False, "statement": "I compare pros, cons, and trade-offs systematically before committing."},
@@ -83,6 +91,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "dm_8", "trait": "Decisive", "reverse": True, "statement": "I frequently revisit finalized decisions wondering about alternative paths."},
         {"item_id": "dm_9", "trait": "Risk Tolerance", "reverse": False, "statement": "I am comfortable taking calculated bets with high upside and some uncertainty."},
         {"item_id": "dm_10", "trait": "Risk Tolerance", "reverse": True, "statement": "I strongly favor predictable, low-variance options over ambitious experiments."},
+        {"item_id": "dm_11", "trait": "Analytical", "reverse": False, "statement": "I define clear success criteria and fallback triggers before committing to major options."},
+        {"item_id": "dm_12", "trait": "Collaborative", "reverse": False, "statement": "I actively invite someone with opposing assumptions to stress-test my preferred choice."},
     ],
     "emotional_intelligence": [
         {"item_id": "ei_1", "trait": "Self-Awareness", "reverse": False, "statement": "I quickly recognize how my mood is influencing my judgment in real time."},
@@ -95,6 +105,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "ei_8", "trait": "Motivation", "reverse": True, "statement": "I lose enthusiasm quickly without frequent external recognition."},
         {"item_id": "ei_9", "trait": "Social Skills", "reverse": False, "statement": "I build rapport easily across different personalities and backgrounds."},
         {"item_id": "ei_10", "trait": "Social Skills", "reverse": True, "statement": "Navigating interpersonal friction in groups feels awkward and daunting to me."},
+        {"item_id": "ei_11", "trait": "Empathy", "reverse": False, "statement": "I notice when a normally engaged peer turns quiet and check in thoughtfully."},
+        {"item_id": "ei_12", "trait": "Self-Regulation", "reverse": False, "statement": "I keep discussions constructive even when stakes are high and others become tense."},
     ],
     "career_interest": [
         {"item_id": "ci_1", "trait": "Investigative", "reverse": False, "statement": "I enjoy researching root causes, analyzing data, and testing hypotheses."},
@@ -107,6 +119,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "ci_8", "trait": "Conventional", "reverse": True, "statement": "Routine administrative structure quickly makes me feel constrained."},
         {"item_id": "ci_9", "trait": "Realistic", "reverse": False, "statement": "I like building tangible tools, hardware, or practical operational solutions."},
         {"item_id": "ci_10", "trait": "Social", "reverse": True, "statement": "I prefer working purely with systems or numbers rather than people-oriented tasks."},
+        {"item_id": "ci_11", "trait": "Artistic", "reverse": True, "statement": "Open-ended aesthetic styling or creative storytelling rarely captures my sustained attention."},
+        {"item_id": "ci_12", "trait": "Realistic", "reverse": True, "statement": "Hands-on mechanical, lab, or physical fieldwork appeals much less to me than abstract desk tasks."},
     ],
     "teamwork": [
         {"item_id": "tw_1", "trait": "Reliability", "reverse": False, "statement": "Teammates can consistently count on me to deliver my share on schedule."},
@@ -119,6 +133,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "tw_8", "trait": "Shared Ownership", "reverse": True, "statement": "Once my assigned subtask is finished, team bottlenecks are not my concern."},
         {"item_id": "tw_9", "trait": "Inclusivity", "reverse": False, "statement": "I make sure quieter contributors have space to voice their ideas."},
         {"item_id": "tw_10", "trait": "Inclusivity", "reverse": True, "statement": "Meetings move better when only the most vocal members drive the agenda."},
+        {"item_id": "tw_11", "trait": "Reliability", "reverse": False, "statement": "When a dependency slips, I communicate early with a revised plan rather than surprising peers."},
+        {"item_id": "tw_12", "trait": "Shared Ownership", "reverse": False, "statement": "I celebrate collective team wins openly and credit teammates specifically for their contributions."},
     ],
     "learning_style": [
         {"item_id": "lr_1", "trait": "Visual-Spatial", "reverse": False, "statement": "Diagrams, architecture charts, and visual flow maps help me grasp ideas much faster than plain prose."},
@@ -131,6 +147,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "lr_8", "trait": "Structured Review", "reverse": True, "statement": "I usually rely on intensive last-minute review rather than incremental study blocks."},
         {"item_id": "lr_9", "trait": "Collaborative Synthesis", "reverse": False, "statement": "Explaining a tricky concept to peers reveals gaps in my understanding and sharpens mastery."},
         {"item_id": "lr_10", "trait": "Collaborative Synthesis", "reverse": True, "statement": "Discussing study material with others slows me down compared to working strictly alone."},
+        {"item_id": "lr_11", "trait": "Conceptual Depth", "reverse": False, "statement": "I enjoy testing counter-examples to discover where a rule or theorem breaks down."},
+        {"item_id": "lr_12", "trait": "Structured Review", "reverse": False, "statement": "After finishing a topic, I summarize key mental models into a concise one-page reference sheet."},
     ],
     "stress_resilience": [
         {"item_id": "sr_1", "trait": "Emotional Recovery", "reverse": False, "statement": "After a tough setback or mistake, I regain focus and composure relatively quickly."},
@@ -143,6 +161,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "sr_8", "trait": "Boundary Setting", "reverse": True, "statement": "I regularly say yes to extra commitments even when my workload is already unsustainable."},
         {"item_id": "sr_9", "trait": "Sustained Optimism", "reverse": False, "statement": "Even during difficult transitions, I stay confident that steady effort will produce progress."},
         {"item_id": "sr_10", "trait": "Sustained Optimism", "reverse": True, "statement": "Prolonged uncertainty makes me expect the worst outcome by default."},
+        {"item_id": "sr_11", "trait": "Pressure Composure", "reverse": False, "statement": "When multiple priorities collide unexpectedly, I sequence the top task calmly without flustering."},
+        {"item_id": "sr_12", "trait": "Cognitive Reframing", "reverse": False, "statement": "I separate constructive criticism of my output from feelings about my personal worth."},
     ],
     "creativity_innovation": [
         {"item_id": "cr_1", "trait": "Idea Fluency", "reverse": False, "statement": "When faced with an open challenge, I quickly generate multiple distinct candidate solutions."},
@@ -155,6 +175,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "cr_8", "trait": "Cross-Domain Synthesis", "reverse": True, "statement": "Each discipline has its own strict rules, and cross-domain metaphors usually distract from precision."},
         {"item_id": "cr_9", "trait": "Originality", "reverse": False, "statement": "Colleagues frequently describe my proposals as fresh perspectives that challenge routine assumptions."},
         {"item_id": "cr_10", "trait": "Originality", "reverse": True, "statement": "I feel most comfortable following proven templates exactly as previously implemented."},
+        {"item_id": "cr_11", "trait": "Idea Fluency", "reverse": False, "statement": "During brainstorming sessions, I build playfully on half-formed ideas rather than filtering too early."},
+        {"item_id": "cr_12", "trait": "Experimentation", "reverse": False, "statement": "I keep an ongoing notebook of unanswered questions and experimental side-projects."},
     ],
     "conflict_negotiation": [
         {"item_id": "cn_1", "trait": "Collaborative Solving", "reverse": False, "statement": "During disagreements, I look for win-win options that address every party's core constraint."},
@@ -167,6 +189,8 @@ PERSONALITY_BANKS: Dict[str, List[Dict[str, Any]]] = {
         {"item_id": "cn_8", "trait": "De-escalation", "reverse": True, "statement": "Heated pushback usually causes me to match the other person's intensity immediately."},
         {"item_id": "cn_9", "trait": "Constructive Compromise", "reverse": False, "statement": "I comfortably trade lower-priority preferences in exchange for alignment on critical outcomes."},
         {"item_id": "cn_10", "trait": "Constructive Compromise", "reverse": True, "statement": "Once I set an opening position, adjusting terms feels like a sign of weakness."},
+        {"item_id": "cn_11", "trait": "Perspective Taking", "reverse": False, "statement": "I actively look for hidden shared interests beneath superficially opposing proposals."},
+        {"item_id": "cn_12", "trait": "De-escalation", "reverse": False, "statement": "When a conversation reaches an impasse, I propose objective criteria to restart collaboration."},
     ],
 }
 
@@ -185,12 +209,25 @@ def _get_meta(assessment_type: str) -> Dict[str, Any]:
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown personality assessment type")
 
 
-async def start_personality_session(user: Dict[str, Any], assessment_type: str) -> PersonalitySessionResponse:
+async def start_personality_session(
+    user: Dict[str, Any],
+    assessment_type: str,
+    scale_points: int = 5,
+    share_code: Optional[str] = None,
+) -> PersonalitySessionResponse:
     db = get_database()
+    if scale_points not in (5, 7):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="scale_points must be 5 or 7")
     meta = _get_meta(assessment_type)
     items = PERSONALITY_BANKS[assessment_type]
     session_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc)
+
+    if share_code:
+        share_doc = await db["shared_links"].find_one({"share_code": share_code.strip(), "is_active": True})
+        if not share_doc:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shared personality invite link not found")
+        await db["shared_links"].update_one({"_id": share_doc["_id"]}, {"$inc": {"attempts_count": 1}})
 
     await db["personality_responses"].insert_one(
         {
@@ -198,6 +235,8 @@ async def start_personality_session(user: Dict[str, Any], assessment_type: str) 
             "item_id": "__session_meta__",
             "user_id": str(user["_id"]),
             "assessment_type": assessment_type,
+            "scale_points": scale_points,
+            "share_code": share_code.strip() if share_code else None,
             "status": "in_progress",
             "started_at": now,
         }
@@ -210,6 +249,7 @@ async def start_personality_session(user: Dict[str, Any], assessment_type: str) 
         description=meta["description"],
         disclaimer=NON_CLINICAL_DISCLAIMER,
         status="in_progress",
+        scale_points=scale_points,  # type: ignore[arg-type]
         items=[
             PersonalityItemPublic(
                 item_id=it["item_id"],
@@ -220,6 +260,8 @@ async def start_personality_session(user: Dict[str, Any], assessment_type: str) 
             for it in items
         ],
         responses={},
+        context_tags={},
+        flagged_items=[],
         started_at=now,
     )
 
@@ -233,12 +275,15 @@ async def get_personality_session(session_id: str, user: Dict[str, Any]) -> Pers
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
 
     assessment_type = meta_doc["assessment_type"]
+    scale_points = int(meta_doc.get("scale_points", 5))
     meta = _get_meta(assessment_type)
     items = PERSONALITY_BANKS[assessment_type]
     saved_docs = await db["personality_responses"].find(
         {"session_id": session_id, "item_id": {"$ne": "__session_meta__"}}
     ).to_list(length=200)
     responses_map = {d["item_id"]: int(d["likert_value"]) for d in saved_docs}
+    context_tags = {d["item_id"]: d["context_tag"] for d in saved_docs if d.get("context_tag")}
+    flagged_items = [d["item_id"] for d in saved_docs if d.get("flagged")]
 
     return PersonalitySessionResponse(
         session_id=session_id,
@@ -247,6 +292,7 @@ async def get_personality_session(session_id: str, user: Dict[str, Any]) -> Pers
         description=meta["description"],
         disclaimer=NON_CLINICAL_DISCLAIMER,
         status=meta_doc.get("status", "in_progress"),
+        scale_points=7 if scale_points == 7 else 5,
         items=[
             PersonalityItemPublic(
                 item_id=it["item_id"],
@@ -257,6 +303,8 @@ async def get_personality_session(session_id: str, user: Dict[str, Any]) -> Pers
             for it in items
         ],
         responses=responses_map,
+        context_tags=context_tags,
+        flagged_items=flagged_items,
         started_at=meta_doc["started_at"],
     )
 
@@ -271,25 +319,42 @@ async def save_personality_response(session_id: str, user: Dict[str, Any], req: 
     if meta_doc.get("status") == "completed":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Assessment already completed")
 
+    scale_points = int(meta_doc.get("scale_points", 5))
+    if req.likert_value < 1 or req.likert_value > scale_points:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"likert_value must be between 1 and {scale_points} for this inventory session.",
+        )
+
     bank = {it["item_id"]: it for it in PERSONALITY_BANKS[meta_doc["assessment_type"]]}
     if req.item_id not in bank:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid personality statement ID")
 
+    update_set: Dict[str, Any] = {
+        "session_id": session_id,
+        "item_id": req.item_id,
+        "user_id": str(user["_id"]),
+        "assessment_type": meta_doc["assessment_type"],
+        "likert_value": req.likert_value,
+        "saved_at": datetime.now(timezone.utc),
+    }
+    if req.context_tag is not None:
+        update_set["context_tag"] = req.context_tag
+    if req.flagged is not None:
+        update_set["flagged"] = req.flagged
+
     await db["personality_responses"].update_one(
         {"session_id": session_id, "item_id": req.item_id},
-        {
-            "$set": {
-                "session_id": session_id,
-                "item_id": req.item_id,
-                "user_id": str(user["_id"]),
-                "assessment_type": meta_doc["assessment_type"],
-                "likert_value": req.likert_value,
-                "saved_at": datetime.now(timezone.utc),
-            }
-        },
+        {"$set": update_set},
         upsert=True,
     )
-    return {"saved": True, "item_id": req.item_id, "likert_value": req.likert_value}
+    return {
+        "saved": True,
+        "item_id": req.item_id,
+        "likert_value": req.likert_value,
+        "context_tag": req.context_tag,
+        "flagged": req.flagged,
+    }
 
 
 def _trait_band(score: float) -> str:
@@ -321,6 +386,7 @@ async def submit_personality_assessment(session_id: str, user: Dict[str, Any]) -
         return _profile_doc_to_response(existing_profile)
 
     assessment_type = meta_doc["assessment_type"]
+    scale_points = int(meta_doc.get("scale_points", 5))
     meta = _get_meta(assessment_type)
     items = PERSONALITY_BANKS[assessment_type]
 
@@ -335,17 +401,31 @@ async def submit_personality_assessment(session_id: str, user: Dict[str, Any]) -
             detail=f"Please answer all {len(items)} statements before submitting ({len(saved_map)}/{len(items)} answered).",
         )
 
+    claimed = await db["personality_responses"].find_one_and_update(
+        {"session_id": session_id, "item_id": "__session_meta__", "status": "in_progress"},
+        {"$set": {"status": "submitting"}},
+    )
+    if not claimed:
+        existing_profile = await db["personality_profiles"].find_one({"session_id": session_id})
+        if existing_profile:
+            return _profile_doc_to_response(existing_profile)
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Personality assessment already submitting or completed")
+
+    reverse_sum = scale_points + 1
+    denom = float(scale_points - 1)
+    mid_default = (scale_points + 1) / 2.0
+
     trait_buckets: Dict[str, List[float]] = {}
     for it in items:
         raw = saved_map[it["item_id"]]
-        adjusted = (6 - raw) if it.get("reverse") else raw
+        adjusted = (reverse_sum - raw) if it.get("reverse") else raw
         trait_buckets.setdefault(it["trait"], []).append(float(adjusted))
 
     trait_scores: List[TraitScoreDetail] = []
     for trait in meta["dimensions"]:
-        vals = trait_buckets.get(trait, [3.0])
+        vals = trait_buckets.get(trait, [mid_default])
         avg = sum(vals) / len(vals)
-        normalized = round(((avg - 1.0) / 4.0) * 100.0, 1)
+        normalized = round(max(0.0, min(100.0, ((avg - 1.0) / denom) * 100.0)), 1)
         band = _trait_band(normalized)
         trait_scores.append(
             TraitScoreDetail(

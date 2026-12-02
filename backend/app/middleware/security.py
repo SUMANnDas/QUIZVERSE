@@ -2,6 +2,7 @@
 
 import asyncio
 from collections import defaultdict, deque
+import ipaddress
 import json
 import time
 from typing import Deque, Dict, Tuple
@@ -29,11 +30,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             user_id_ctx.reset(tok_usr)
 
         settings = get_settings()
+        is_prod = settings.APP_ENV.lower() == "production"
+        connect_src = "'self' wss:" if is_prod else "'self' ws: wss:"
         response.headers["X-Request-ID"] = req_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
+        response.headers["Permissions-Policy"] = "camera=(self), microphone=(self), geolocation=()"
         response.headers["Cache-Control"] = "no-store" if request.url.path.startswith("/api/") else "public, max-age=300"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
@@ -41,7 +44,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com data:; "
             "script-src 'self'; "
-            "connect-src 'self' ws: wss:; "
+            f"connect-src {connect_src}; "
             "frame-ancestors 'none'; "
             "base-uri 'self';"
         )
@@ -56,8 +59,8 @@ class RequestGuardMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> Response:
         settings = get_settings()
         path = request.url.path
-        is_upload = "import" in path or "proctoring/frame" in path
-        max_bytes = settings.MAX_UPLOAD_BYTES if is_upload else settings.MAX_JSON_BODY_BYTES
+        is_upload = "import" in path or "proctoring/frame" in path or "proctoring/camera-check" in path
+        max_bytes = max(settings.MAX_UPLOAD_BYTES, 4_500_000) if is_upload else settings.MAX_JSON_BODY_BYTES
 
         content_length = request.headers.get("content-length")
         if content_length:
@@ -105,16 +108,27 @@ class RequestGuardMiddleware(BaseHTTPMiddleware):
 
 
 class SlidingWindowRateLimiter:
-    """Async thread-safe sliding window rate limiter keyed by client IP and bucket."""
+    """Async thread-safe sliding window rate limiter with bounded bucket eviction."""
 
-    def __init__(self) -> None:
+    def __init__(self, max_buckets: int = 10000) -> None:
         self._buckets: Dict[Tuple[str, str], Deque[float]] = defaultdict(deque)
         self._lock = asyncio.Lock()
+        self._max_buckets = max_buckets
+        self._checks_since_prune = 0
 
     async def check(self, key: str, bucket: str, limit: int, window_seconds: int = 60) -> None:
         now = time.monotonic()
         cutoff = now - window_seconds
         async with self._lock:
+            self._checks_since_prune += 1
+            if self._checks_since_prune >= 500 or len(self._buckets) > self._max_buckets:
+                stale_keys = [
+                    k for k, vals in self._buckets.items() if not vals or vals[-1] < (now - max(window_seconds, 300))
+                ]
+                for k in stale_keys:
+                    self._buckets.pop(k, None)
+                self._checks_since_prune = 0
+
             dq = self._buckets[(bucket, key)]
             while dq and dq[0] <= cutoff:
                 dq.popleft()
@@ -135,8 +149,34 @@ class SlidingWindowRateLimiter:
 rate_limiter = SlidingWindowRateLimiter()
 
 
+def _is_trusted_proxy_ip(host: str) -> bool:
+    if not host:
+        return False
+    if host in {"127.0.0.1", "::1", "testclient"}:
+        return True
+    try:
+        ip_obj = ipaddress.ip_address(host)
+        return ip_obj.is_private or ip_obj.is_loopback
+    except ValueError:
+        return False
+
+
 def client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
+    peer = request.client.host if request.client else "unknown"
+    if _is_trusted_proxy_ip(peer):
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            parts = [p.strip() for p in forwarded.split(",") if p.strip()]
+            for candidate in reversed(parts):
+                try:
+                    ip_obj = ipaddress.ip_address(candidate)
+                    if not (ip_obj.is_private or ip_obj.is_loopback):
+                        return candidate
+                except ValueError:
+                    continue
+            if parts:
+                return parts[-1]
+        real_ip = request.headers.get("x-real-ip")
+        if real_ip:
+            return real_ip.strip()
+    return peer

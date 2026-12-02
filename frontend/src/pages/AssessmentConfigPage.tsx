@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Share2 } from "lucide-react";
 import { DashboardLayout } from "../layouts/DashboardLayout";
+import { ShareExamModal } from "../components/ShareExamModal";
 import { apiRequest } from "../services/api";
 import type { CatalogMetadata } from "../types";
 
@@ -26,7 +27,8 @@ export function AssessmentConfigPage() {
   const [examMode, setExamMode] = useState<"standard" | "adaptive" | "practice">(
     prefill.exam_mode === "adaptive" ? "adaptive" : "standard"
   );
-  const [enableWebcam, setEnableWebcam] = useState<boolean>(false);
+  const [enableWebcam, setEnableWebcam] = useState<boolean>(true);
+  const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
 
   const subList =
     category === "general_knowledge"
@@ -48,6 +50,9 @@ export function AssessmentConfigPage() {
           proctoring_policy: {
             enabled: examMode !== "practice",
             webcam_required: enableWebcam,
+            require_camera_presence: enableWebcam,
+            audio_monitoring_required: examMode !== "practice",
+            max_audio_warnings: 2,
             desktop_only: false,
             fullscreen_required: examMode !== "practice",
             auto_submit_on_tab_switch: examMode !== "practice",
@@ -161,14 +166,24 @@ export function AssessmentConfigPage() {
               className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-700"
             />
             <div>
-              <p className="text-sm font-semibold text-slate-900">Enable Live OpenCV Webcam Proctoring</p>
+              <p className="text-sm font-semibold text-slate-900">
+                Enable Mandatory Live Camera Presence &amp; Voice Guard
+              </p>
               <p className="text-xs text-slate-600 mt-0.5">
-                Requires explicit camera check &amp; consent on the next screen. Frames are processed ephemerally in memory.
+                Locks the exam if no verified person is visible or if the lens is covered, and warns/cancels on background speech. Frames remain ephemeral in memory.
               </p>
             </div>
           </label>
 
-          <div className="flex justify-end pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setShareModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+            >
+              <Share2 className="h-4 w-4" />
+              Share This Configuration
+            </button>
             <button
               type="submit"
               className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
@@ -179,6 +194,23 @@ export function AssessmentConfigPage() {
           </div>
         </form>
       </div>
+      <ShareExamModal
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        prefill={{
+          target_kind: "custom_exam",
+          title: `Custom ${category === "iq_reasoning" ? "IQ & Reasoning" : "General Knowledge"}${
+            subcategory !== "all" ? ` — ${subcategory}` : ""
+          }`,
+          category,
+          subcategory: subcategory === "all" ? null : subcategory,
+          subcategories: subcategory === "all" ? [] : [subcategory],
+          difficulty,
+          question_count: questionCount,
+          duration_minutes: durationMinutes,
+          exam_mode: examMode,
+        }}
+      />
     </DashboardLayout>
   );
 }

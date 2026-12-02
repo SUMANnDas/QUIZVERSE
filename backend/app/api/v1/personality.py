@@ -43,7 +43,12 @@ async def start_personality(
     payload: StartPersonalityRequest,
     user: dict = Depends(get_current_user),
 ) -> PersonalitySessionResponse:
-    return await personality_service.start_personality_session(user, payload.assessment_type)
+    return await personality_service.start_personality_session(
+        user,
+        payload.assessment_type,
+        scale_points=payload.scale_points,
+        share_code=payload.share_code,
+    )
 
 
 @router.get("/{session_id}", response_model=PersonalitySessionResponse)

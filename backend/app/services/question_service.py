@@ -142,6 +142,12 @@ async def update_question(question_id: str, payload: QuestionUpdate) -> Dict[str
     updates = payload.model_dump(exclude_none=True)
     if "statement" in updates:
         updates["statement"] = sanitize_text(updates["statement"], max_length=3000)
+    if "subcategory" in updates:
+        updates["subcategory"] = sanitize_text(updates["subcategory"], max_length=100)
+    if "source" in updates:
+        updates["source"] = sanitize_text(updates["source"], max_length=200)
+    if "tags" in updates:
+        updates["tags"] = [sanitize_text(t, max_length=40).lower() for t in updates["tags"] if isinstance(t, str) and t.strip()]
     if "explanation" in updates:
         updates["explanation"] = sanitize_text(updates["explanation"], max_length=3000)
     if "difficulty" in updates:
@@ -150,11 +156,37 @@ async def update_question(question_id: str, payload: QuestionUpdate) -> Dict[str
         updates["options"] = [opt.model_dump() if hasattr(opt, "model_dump") else opt for opt in updates["options"]]
     updates["updated_at"] = datetime.now(timezone.utc)
 
-    # Recompute content_hash if statement/subcategory/type changed
+    # Recompute content_hash and re-validate consistency on merged document
+    merged = {**existing, **updates}
+    try:
+        q_check = QuestionCreate(
+            statement=merged["statement"],
+            category=merged["category"],
+            subcategory=merged["subcategory"],
+            difficulty=merged["difficulty"],
+            question_type=merged["question_type"],
+            options=merged.get("options", []),
+            correct_answer=merged["correct_answer"],
+            numerical_tolerance=merged.get("numerical_tolerance", 0.01),
+            explanation=merged["explanation"],
+            tags=merged.get("tags", []),
+            time_recommendation_sec=merged.get("time_recommendation_sec", 60),
+            source=merged.get("source", "admin_manual"),
+            image_data_url=merged.get("image_data_url"),
+            validation_status=merged.get("validation_status", "verified"),
+        )
+        validate_question_consistency(q_check)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
     stmt = updates.get("statement", existing["statement"])
     sub = updates.get("subcategory", existing["subcategory"])
     qtype = updates.get("question_type", existing["question_type"])
     updates["content_hash"] = compute_content_hash(stmt, sub, qtype)
+
+    dup = await db["questions"].find_one({"content_hash": updates["content_hash"], "_id": {"$ne": q_oid}})
+    if dup:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A duplicate question with this content already exists")
 
     await db["questions"].update_one({"_id": q_oid}, {"$set": updates})
     updated = await db["questions"].find_one({"_id": q_oid})
@@ -179,7 +211,7 @@ async def import_question_records(records: List[Dict[str, Any]], source_label: s
     errors: List[Dict[str, Any]] = []
 
     seen_hashes = set()
-    docs_to_insert: List[Dict[str, Any]] = []
+    staged_docs: List[Dict[str, Any]] = []
 
     for idx, raw in enumerate(records):
         try:
@@ -189,15 +221,22 @@ async def import_question_records(records: List[Dict[str, Any]], source_label: s
             if chash in seen_hashes:
                 duplicates += 1
                 continue
-            exists = await db["questions"].find_one({"content_hash": chash}, {"_id": 1})
-            if exists:
-                duplicates += 1
-                continue
             seen_hashes.add(chash)
-            docs_to_insert.append(doc)
+            staged_docs.append(doc)
         except Exception as exc:
             rejected += 1
             errors.append({"row": idx + 1, "error": str(exc)})
+
+    docs_to_insert: List[Dict[str, Any]] = []
+    if staged_docs:
+        candidate_hashes = [d["content_hash"] for d in staged_docs]
+        existing_cursor = db["questions"].find({"content_hash": {"$in": candidate_hashes}}, {"content_hash": 1})
+        existing_hashes = {d["content_hash"] async for d in existing_cursor}
+        for doc in staged_docs:
+            if doc["content_hash"] in existing_hashes:
+                duplicates += 1
+            else:
+                docs_to_insert.append(doc)
 
     if docs_to_insert:
         await db["questions"].insert_many(docs_to_insert, ordered=False)
@@ -233,6 +272,10 @@ def parse_csv_questions(csv_text: str) -> List[Dict[str, Any]]:
             except ValueError:
                 pass
         tags = [t.strip() for t in (row.get("tags") or "").split(",") if t.strip()]
+        try:
+            time_rec = max(10, min(900, int((row.get("time_recommendation_sec") or "60").strip())))
+        except ValueError:
+            time_rec = 60
         records.append(
             {
                 "statement": row.get("statement", ""),
@@ -244,7 +287,7 @@ def parse_csv_questions(csv_text: str) -> List[Dict[str, Any]]:
                 "correct_answer": ans,
                 "explanation": row.get("explanation") or "Validated imported question.",
                 "tags": tags,
-                "time_recommendation_sec": int(row.get("time_recommendation_sec") or 60),
+                "time_recommendation_sec": time_rec,
                 "source": row.get("source") or "csv_import",
                 "validation_status": row.get("validation_status") or "pending_review",
             }

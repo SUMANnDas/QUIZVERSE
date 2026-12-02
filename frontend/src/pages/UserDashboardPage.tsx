@@ -29,12 +29,14 @@ import {
   Gauge,
   LayoutGrid,
   PlayCircle,
+  Share2,
   ShieldCheck,
   Sliders,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { DashboardLayout } from "../layouts/DashboardLayout";
+import { ShareExamModal, type SharePrefill } from "../components/ShareExamModal";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { ApiError, apiRequest } from "../services/api";
@@ -116,11 +118,14 @@ export function UserDashboardPage() {
     queryFn: () => apiRequest<DashboardAnalytics>("/analytics/dashboard"),
   });
 
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [sharePrefill, setSharePrefill] = useState<SharePrefill | null>(null);
+
   const startPersonalityMut = useMutation({
     mutationFn: (slug: string) =>
       apiRequest<PersonalitySession>("/personality/start", {
         method: "POST",
-        body: JSON.stringify({ assessment_type: slug }),
+        body: JSON.stringify({ assessment_type: slug, scale_points: 7 }),
       }),
     onSuccess: (session) => {
       navigate(`/personality/${session.session_id}`, { state: { session } });
@@ -246,6 +251,17 @@ export function UserDashboardPage() {
                   Resume Active Exam
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSharePrefill(null);
+                  setShareModalOpen(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+              >
+                <Share2 className="h-4 w-4" />
+                Share Exam Link
+              </button>
               <Link
                 to="/configure-exam"
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
@@ -418,14 +434,38 @@ export function UserDashboardPage() {
                         </span>
                         <span>{a.proctoring_policy?.webcam_required ? "Webcam" : "Browser Guard"}</span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleLaunchTemplate(a)}
-                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
-                      >
-                        Start Exam
-                        <ArrowRight className="h-3 w-3" />
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleLaunchTemplate(a)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                        >
+                          Start Exam
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Share invite link"
+                          onClick={() => {
+                            setSharePrefill({
+                              target_kind: "assessment_template",
+                              title: a.title,
+                              description: a.description,
+                              assessment_id: a.id,
+                              category: a.category === "iq_reasoning" ? "iq_reasoning" : "general_knowledge",
+                              subcategories: a.subcategories,
+                              difficulty: a.default_difficulty,
+                              question_count: a.question_count,
+                              duration_minutes: a.duration_minutes,
+                              exam_mode: a.adaptive_enabled ? "adaptive" : "standard",
+                            });
+                            setShareModalOpen(true);
+                          }}
+                          className="inline-flex items-center justify-center rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -455,15 +495,35 @@ export function UserDashboardPage() {
                         <span>{p.item_count} Likert items</span>
                         <span>Untimed</span>
                       </div>
-                      <button
-                        type="button"
-                        disabled={startPersonalityMut.isPending}
-                        onClick={() => startPersonalityMut.mutate(p.slug)}
-                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                      >
-                        Start Inventory
-                        <ArrowRight className="h-3 w-3" />
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={startPersonalityMut.isPending}
+                          onClick={() => startPersonalityMut.mutate(p.slug)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 shadow-sm disabled:opacity-60"
+                        >
+                          Start Inventory
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Share personality link"
+                          onClick={() => {
+                            setSharePrefill({
+                              target_kind: "personality",
+                              title: p.title,
+                              description: p.description,
+                              personality_type: p.slug,
+                              scale_points: 7,
+                              category: "personality",
+                            });
+                            setShareModalOpen(true);
+                          }}
+                          className="inline-flex items-center justify-center rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -919,14 +979,34 @@ export function UserDashboardPage() {
                         <p className="mt-1.5 text-sm font-semibold text-slate-900">{p.title}</p>
                         <p className="mt-1 text-xs text-slate-600 line-clamp-2">{p.description}</p>
                       </div>
-                      <button
-                        type="button"
-                        disabled={startPersonalityMut.isPending}
-                        onClick={() => startPersonalityMut.mutate(p.slug)}
-                        className="mt-3 w-full rounded-lg border border-slate-300 bg-white py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-                      >
-                        {p.completed_count > 0 ? "Retake Inventory" : "Start Inventory"}
-                      </button>
+                      <div className="mt-3 flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={startPersonalityMut.isPending}
+                          onClick={() => startPersonalityMut.mutate(p.slug)}
+                          className="flex-1 rounded-lg bg-slate-900 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 shadow-sm disabled:opacity-60"
+                        >
+                          {p.completed_count > 0 ? "Retake Inventory" : "Start Inventory"}
+                        </button>
+                        <button
+                          type="button"
+                          title="Share personality link"
+                          onClick={() => {
+                            setSharePrefill({
+                              target_kind: "personality",
+                              title: p.title,
+                              description: p.description,
+                              personality_type: p.slug,
+                              scale_points: 7,
+                              category: "personality",
+                            });
+                            setShareModalOpen(true);
+                          }}
+                          className="inline-flex items-center justify-center rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -935,6 +1015,11 @@ export function UserDashboardPage() {
           </div>
         )}
       </div>
+      <ShareExamModal
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        prefill={sharePrefill}
+      />
     </DashboardLayout>
   );
 }

@@ -84,6 +84,9 @@ class ProctoringFramePipeline:
         head_pose = head_out.head_pose if head_out else "unknown"
         gaze_status = head_out.gaze_status if head_out else "unknown"
         camera_ok = report.valid_frame and not report.obstruction_detected and not report.frozen_detected
+        if not camera_ok:
+            face_status = "camera_error"
+            face_count = 0
 
         events = (
             self.tracker.evaluate_transitions(
@@ -102,6 +105,7 @@ class ProctoringFramePipeline:
 
         return FrameAnalysisResult(
             camera_ok=camera_ok,
+            camera_verified_person=bool(camera_ok and face_count == 1),
             obstruction_detected=report.obstruction_detected,
             frozen_frame_detected=report.frozen_detected,
             lighting_ok=report.lighting_ok,

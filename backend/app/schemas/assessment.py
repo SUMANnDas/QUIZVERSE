@@ -24,6 +24,9 @@ class ProctoringPolicyConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     enabled: bool = True
     webcam_required: bool = False
+    require_camera_presence: bool = True
+    audio_monitoring_required: bool = True
+    max_audio_warnings: int = Field(default=2, ge=1, le=5)
     desktop_only: bool = False
     fullscreen_required: bool = True
     auto_submit_on_tab_switch: bool = True
@@ -99,14 +102,17 @@ class StartExamRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     assessment_id: Optional[str] = None
+    share_code: Optional[str] = Field(default=None, max_length=64)
     category: Literal["general_knowledge", "iq_reasoning"] = "general_knowledge"
     subcategory: Optional[str] = None
     difficulty: str = Field(default="mixed", max_length=32)
-    question_count: int = Field(default=10, ge=3, le=60)
+    question_count: int = Field(default=10, ge=1, le=60)
     duration_minutes: int = Field(default=15, ge=2, le=180)
     exam_mode: Literal["standard", "adaptive", "practice"] = "standard"
     proctoring_consent: bool = False
     webcam_enabled: bool = False
+    mic_enabled: bool = False
+    camera_check_token: Optional[str] = None
     client_device_type: Literal["desktop", "tablet", "mobile"] = "desktop"
 
 
@@ -132,6 +138,11 @@ class ExamSessionStateResponse(BaseModel):
     current_difficulty: str
     proctoring_session_id: Optional[str] = None
     proctoring_policy: ProctoringPolicyConfig
+    webcam_enabled: bool = False
+    mic_enabled: bool = False
+    camera_locked: bool = False
+    camera_lock_reason: Optional[str] = None
+    audio_warning_count: int = 0
     questions: List[QuestionPublicForExam]
     answers: Dict[str, AnswerRecordState]
 

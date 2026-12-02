@@ -142,7 +142,12 @@ export function RegisterPage() {
                   </Link>
                 </div>
               )}
-              <div className="pt-2">
+              <div className="pt-2 space-y-1.5">
+                {sessionStorage.getItem("qv_pending_invite") && (
+                  <p className="text-xs font-medium text-emerald-700">
+                    After verifying and signing in, you will be returned to your shared exam invite.
+                  </p>
+                )}
                 <Link to="/login" className="text-sm font-semibold text-blue-700 hover:underline">
                   Proceed to Sign in
                 </Link>

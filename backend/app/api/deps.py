@@ -1,5 +1,6 @@
 """FastAPI dependencies for authentication, RBAC, CSRF verification, and rate limiting."""
 
+import hmac
 from typing import Any, Dict
 from bson import ObjectId
 from fastapi import Depends, HTTPException, Request, status
@@ -30,6 +31,16 @@ async def auth_rate_limit(request: Request) -> None:
         key=client_ip(request),
         bucket="api_auth",
         limit=settings.RATE_LIMIT_AUTH,
+        window_seconds=settings.RATE_LIMIT_WINDOW_SECONDS,
+    )
+
+
+async def proctor_rate_limit(request: Request) -> None:
+    settings = get_settings()
+    await rate_limiter.check(
+        key=client_ip(request),
+        bucket="api_proctor",
+        limit=max(settings.RATE_LIMIT_DEFAULT, 240),
         window_seconds=settings.RATE_LIMIT_WINDOW_SECONDS,
     )
 
@@ -75,8 +86,16 @@ async def require_admin(user: Dict[str, Any] = Depends(get_current_user)) -> Dic
 
 
 def enforce_cookie_csrf(request: Request) -> None:
-    """Validate double-submit / HMAC CSRF header when authenticating via browser cookies."""
-    if request.cookies.get("qv_refresh_token"):
+    """Validate double-submit cookie & HMAC CSRF header when authenticating via browser cookies."""
+    if request.cookies.get("qv_refresh_token") or (
+        not request.headers.get("Authorization") and request.cookies.get("qv_access_token")
+    ):
         csrf_hdr = request.headers.get("X-CSRF-Token", "")
-        if not verify_csrf_token(csrf_hdr):
+        csrf_cookie = request.cookies.get("qv_csrf_token", "")
+        if (
+            not csrf_hdr
+            or not csrf_cookie
+            or not hmac.compare_digest(csrf_hdr, csrf_cookie)
+            or not verify_csrf_token(csrf_hdr)
+        ):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Missing or invalid CSRF token")

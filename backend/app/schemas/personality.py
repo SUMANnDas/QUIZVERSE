@@ -28,6 +28,8 @@ class StartPersonalityRequest(BaseModel):
         "creativity_innovation",
         "conflict_negotiation",
     ]
+    scale_points: Literal[5, 7] = 5
+    share_code: Optional[str] = Field(default=None, max_length=64)
 
 
 class PersonalitySessionResponse(BaseModel):
@@ -37,15 +39,20 @@ class PersonalitySessionResponse(BaseModel):
     description: str
     disclaimer: str
     status: str
+    scale_points: Literal[5, 7] = 5
     items: List[PersonalityItemPublic]
     responses: Dict[str, int]
+    context_tags: Dict[str, str] = Field(default_factory=dict)
+    flagged_items: List[str] = Field(default_factory=list)
     started_at: datetime
 
 
 class SavePersonalityResponseRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     item_id: str
-    likert_value: int = Field(ge=1, le=5)
+    likert_value: int = Field(ge=1, le=7)
+    context_tag: Optional[Literal["consistent", "situational", "aspirational"]] = None
+    flagged: Optional[bool] = None
 
 
 class TraitScoreDetail(BaseModel):

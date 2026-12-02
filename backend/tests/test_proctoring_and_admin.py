@@ -308,3 +308,221 @@ async def test_admin_question_crud_duplicate_guard_and_csv_import(client):
     )
     assert settings_res.status_code == 200
     assert "expert" in settings_res.json()["custom_difficulty_levels"]
+
+
+async def _register_verify_login_helper(client, email: str, password: str = "StrongPass!2026"):
+    reg = await client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "Safety Tester", "email": email, "password": password},
+    )
+    assert reg.status_code == 201
+    tok = reg.json()["dev_verification_token"]
+    ver = await client.post("/api/v1/auth/verify-email", json={"token": tok})
+    assert ver.status_code == 200
+    login = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    assert login.status_code == 200
+    return login.json()
+
+
+@pytest.mark.asyncio
+async def test_background_audio_warning_cancel_and_camera_lock_guard(client, monkeypatch):
+    from app.services import proctoring_service
+    from computer_vision.models.schemas import FrameAnalysisResult
+
+    auth = await _register_verify_login_helper(client, "audiolock@example.com")
+    hdr = {"Authorization": f"Bearer {auth['access_token']}"}
+
+    cv_state = {"ok": True}
+
+    async def _mock_cv(*args, **kwargs):
+        if cv_state["ok"]:
+            return FrameAnalysisResult(
+                camera_ok=True,
+                camera_verified_person=True,
+                obstruction_detected=False,
+                frozen_frame_detected=False,
+                lighting_ok=True,
+                faces_detected=1,
+                face_status="one_face",
+                head_pose="facing_screen",
+                gaze_status="center",
+            )
+        return FrameAnalysisResult(
+            camera_ok=False,
+            camera_verified_person=False,
+            obstruction_detected=True,
+            frozen_frame_detected=False,
+            lighting_ok=False,
+            faces_detected=0,
+            face_status="camera_error",
+            head_pose="unknown",
+            gaze_status="unknown",
+        )
+
+    monkeypatch.setattr(proctoring_service, "_run_cv_analysis", _mock_cv)
+
+    cam_chk = await client.post("/api/v1/proctoring/camera-check", headers=hdr, json={"frame_base64": "B" * 120})
+    assert cam_chk.status_code == 200
+    cam_tok = cam_chk.json()["camera_check_token"]
+
+    start = await client.post(
+        "/api/v1/exams/start",
+        headers=hdr,
+        json={
+            "category": "general_knowledge",
+            "difficulty": "mixed",
+            "question_count": 3,
+            "duration_minutes": 15,
+            "exam_mode": "standard",
+            "proctoring_consent": True,
+            "webcam_enabled": True,
+            "mic_enabled": True,
+            "camera_check_token": cam_tok,
+        },
+    )
+    assert start.status_code == 200
+    sess = start.json()
+    sid = sess["session_id"]
+    qid = sess["questions"][0]["question_id"]
+
+    await client.post(
+        "/api/v1/proctoring/consent",
+        headers=hdr,
+        json={"exam_session_id": sid, "camera_permission_granted": True, "monitoring_consent_accepted": True},
+    )
+
+    # 1) Camera covered / no face must lock exam and block answer submission with 423
+    cv_state["ok"] = False
+    bad_frame = await client.post(
+        "/api/v1/proctoring/frame",
+        headers=hdr,
+        json={"exam_session_id": sid, "frame_base64": "C" * 120, "consent_granted": True},
+    )
+    assert bad_frame.status_code == 200
+    assert bad_frame.json()["camera_locked"] is True
+
+    blocked_ans = await client.put(
+        f"/api/v1/exams/{sid}/answers",
+        headers=hdr,
+        json={"question_id": qid, "selected_answer": "a", "time_spent_sec": 5},
+    )
+    assert blocked_ans.status_code == 423
+
+    # 2) Valid single-face frame unlocks exam so answer saving succeeds
+    cv_state["ok"] = True
+    good_frame = await client.post(
+        "/api/v1/proctoring/frame",
+        headers=hdr,
+        json={"exam_session_id": sid, "frame_base64": "D" * 120, "consent_granted": True},
+    )
+    assert good_frame.status_code == 200
+    assert good_frame.json()["camera_locked"] is False
+
+    unblocked_ans = await client.put(
+        f"/api/v1/exams/{sid}/answers",
+        headers=hdr,
+        json={"question_id": qid, "selected_answer": "a", "time_spent_sec": 5},
+    )
+    assert unblocked_ans.status_code == 200
+
+    # 3) Background audio: 1st event warns (1/2), 2nd event immediately cancels & auto-submits (2/2)
+    aud1 = await client.post(
+        "/api/v1/proctoring/browser-event",
+        headers=hdr,
+        json={"exam_session_id": sid, "event_type": "background_audio_detected", "details": {"rms_db": -22}},
+    )
+    assert aud1.status_code == 200
+    assert aud1.json()["recommended_action"] == "warning"
+    assert aud1.json()["auto_submitted"] is False
+    assert aud1.json()["audio_warning_count"] == 1
+
+    aud2 = await client.post(
+        "/api/v1/proctoring/browser-event",
+        headers=hdr,
+        json={"exam_session_id": sid, "event_type": "background_audio_detected", "details": {"rms_db": -19}},
+    )
+    assert aud2.status_code == 200
+    assert aud2.json()["recommended_action"] == "auto_submit"
+    assert aud2.json()["auto_submitted"] is True
+    assert aud2.json()["audio_warning_count"] == 2
+
+    # Subsequent answer write must be rejected (session ended/flagged)
+    after_cancel = await client.put(
+        f"/api/v1/exams/{sid}/answers",
+        headers=hdr,
+        json={"question_id": qid, "selected_answer": "b", "time_spent_sec": 2},
+    )
+    assert after_cancel.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_websocket_ticket_and_idor_ownership_guard(client):
+    from fastapi import status as fa_status
+    from app.api.v1.ws import session_proctoring_ws
+
+    owner = await _register_verify_login_helper(client, "wsowner@example.com")
+    other = await _register_verify_login_helper(client, "wsother@example.com")
+    o_hdr = {"Authorization": f"Bearer {owner['access_token']}"}
+    x_hdr = {"Authorization": f"Bearer {other['access_token']}"}
+
+    start = await client.post(
+        "/api/v1/exams/start",
+        headers=o_hdr,
+        json={
+            "category": "general_knowledge",
+            "difficulty": "mixed",
+            "question_count": 3,
+            "duration_minutes": 10,
+            "exam_mode": "practice",
+            "proctoring_consent": True,
+        },
+    )
+    assert start.status_code == 200
+    sid = start.json()["session_id"]
+
+    # Non-admin cannot obtain admin_proctoring WS ticket
+    adm_deny = await client.post("/api/v1/auth/ws-ticket?purpose=admin_proctoring", headers=x_hdr)
+    assert adm_deny.status_code == 403
+
+    # Other candidate obtains a session ticket but IDOR check closes WebSocket with 1008
+    bad_tick = await client.post(
+        f"/api/v1/auth/ws-ticket?purpose=session_proctoring&target_id={sid}",
+        headers=x_hdr,
+    )
+    assert bad_tick.status_code == 200
+    ticket_x = bad_tick.json()["ticket"]
+
+    class _FakeWS:
+        def __init__(self):
+            self.closed_code = None
+            self.accepted = False
+            self.sent = []
+
+        async def close(self, code: int = 1000):
+            self.closed_code = code
+
+        async def accept(self):
+            self.accepted = True
+
+        async def send_json(self, payload):
+            self.sent.append(payload)
+
+        async def receive_text(self):
+            from fastapi import WebSocketDisconnect
+            raise WebSocketDisconnect()
+
+    ws_attacker = _FakeWS()
+    await session_proctoring_ws(ws_attacker, sid, ticket=ticket_x)
+    assert ws_attacker.accepted is False
+    assert ws_attacker.closed_code == fa_status.WS_1008_POLICY_VIOLATION
+
+    # Owner with single-use ticket connects cleanly
+    ok_tick = await client.post(
+        f"/api/v1/auth/ws-ticket?purpose=session_proctoring&target_id={sid}",
+        headers=o_hdr,
+    )
+    assert ok_tick.status_code == 200
+    ws_owner = _FakeWS()
+    await session_proctoring_ws(ws_owner, sid, ticket=ok_tick.json()["ticket"])
+    assert ws_owner.accepted is True
+    assert ws_owner.sent and ws_owner.sent[0]["type"] == "connected"

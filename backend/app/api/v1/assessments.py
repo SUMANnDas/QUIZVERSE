@@ -8,6 +8,7 @@ from app.core.database import get_database
 from app.repositories.base import oid, serialize_doc
 from app.schemas.assessment import AssessmentPublicResponse
 from app.schemas.common import GK_SUBCATEGORIES, IQ_SUBCATEGORIES, PERSONALITY_ASSESSMENT_TYPES
+from app.services.personality_service import PERSONALITY_BANKS
 from app.services.question_service import get_catalog_metadata
 
 router = APIRouter(prefix="/assessments", tags=["Assessments"])
@@ -18,7 +19,10 @@ async def get_catalog() -> dict:
     meta = await get_catalog_metadata()
     return {
         **meta,
-        "personality_assessments": PERSONALITY_ASSESSMENT_TYPES,
+        "personality_assessments": [
+            {**item, "item_count": len(PERSONALITY_BANKS.get(item["slug"], []))}
+            for item in PERSONALITY_ASSESSMENT_TYPES
+        ],
     }
 
 
@@ -54,7 +58,7 @@ async def list_available_assessments(
 @router.get("/{assessment_id}", response_model=AssessmentPublicResponse)
 async def get_assessment_detail(assessment_id: str, _: dict = Depends(get_current_user)) -> dict:
     db = get_database()
-    doc = await db["assessments"].find_one({"_id": oid(assessment_id, "assessment_id")})
+    doc = await db["assessments"].find_one({"_id": oid(assessment_id, "assessment_id"), "is_active": True})
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assessment not found")
     return serialize_doc(doc)
