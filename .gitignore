@@ -27,4 +27,5 @@ frontend/coverage/
 Thumbs.db
 .quizverse_pids.json
 .vscode/
+.vercel/
 *.tsbuildinfo
