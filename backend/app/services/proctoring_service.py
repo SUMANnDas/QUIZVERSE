@@ -192,7 +192,7 @@ async def _run_cv_analysis(session_id: str, frame_base64: str, track_temporal: b
     settings = get_settings()
     if settings.CV_SERVICE_MODE == "service":
         try:
-            async with httpx.AsyncClient(timeout=8.0) as client:
+            async with httpx.AsyncClient(timeout=15.0) as client:
                 resp = await client.post(
                     f"{settings.CV_SERVICE_URL}/analyze-frame",
                     headers={"X-CV-Key": settings.CV_SERVICE_API_KEY},
