@@ -150,24 +150,37 @@ export async function downloadPdfReport(path: string, filename: string): Promise
   URL.revokeObjectURL(url);
 }
 
+function resolveWsBaseUrl(): string {
+  const configuredWs = (import.meta.env.VITE_WS_BASE_URL || "").trim().replace(/\/+$/, "");
+  if (configuredWs) {
+    return configuredWs;
+  }
+  const normalizedApi = API_BASE.replace(/\/+$/, "");
+  if (/^https?:\/\//i.test(normalizedApi)) {
+    return normalizedApi.replace(/^http/i, "ws");
+  }
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${window.location.host}${normalizedApi}`;
+}
+
 export async function buildAuthenticatedWsUrl(
   path: string,
   purpose: "admin_proctoring" | "session_proctoring",
   targetId = ""
 ): Promise<string> {
-  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const wsBase = resolveWsBaseUrl();
   try {
     const qs = new URLSearchParams({ purpose, target_id: targetId });
     const res = await apiRequest<{ ticket: string }>(`/auth/ws-ticket?${qs.toString()}`, { method: "POST" });
-    return `${proto}//${window.location.host}${API_BASE}${path}?ticket=${encodeURIComponent(res.ticket)}`;
+    return `${wsBase}${path}?ticket=${encodeURIComponent(res.ticket)}`;
   } catch {
     const token = getAccessToken() || "";
-    return `${proto}//${window.location.host}${API_BASE}${path}?token=${encodeURIComponent(token)}`;
+    return `${wsBase}${path}?token=${encodeURIComponent(token)}`;
   }
 }
 
 export function buildWsUrl(path: string): string {
-  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const wsBase = resolveWsBaseUrl();
   const token = getAccessToken() || "";
-  return `${proto}//${window.location.host}${API_BASE}${path}?token=${encodeURIComponent(token)}`;
+  return `${wsBase}${path}?token=${encodeURIComponent(token)}`;
 }

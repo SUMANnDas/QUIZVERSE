@@ -239,7 +239,7 @@ QUIZVERSE includes an automated AWS CloudFormation + Docker Compose + Caddy HTTP
 - Reads encrypted admin and SMTP parameters cleanly from AWS Systems Manager Parameter Store (`/quizverse/prod/*`).
 - Terminates Let's Encrypt HTTPS and WebSockets via Caddy (`deploy/aws/Caddyfile`) for either a custom domain or automatic `https://quizverse.<ElasticIP>.sslip.io` with `Permissions-Policy: camera=(self), microphone=(self), geolocation=()` and `Content-Security-Policy` headers.
 
-See [`docs/AWS_DEPLOYMENT.md`](docs/AWS_DEPLOYMENT.md) for step-by-step instructions.
+See [`docs/AWS_DEPLOYMENT.md`](docs/AWS_DEPLOYMENT.md) for AWS instructions or [`docs/FREE_STUDENT_DEPLOYMENT.md`](docs/FREE_STUDENT_DEPLOYMENT.md) for the **$0/month student setup** (Vercel Free + Render Free / Hugging Face Spaces Docker + MongoDB Atlas M0 Free, no credit card).
 
 ---
 
@@ -250,3 +250,4 @@ See [`docs/AWS_DEPLOYMENT.md`](docs/AWS_DEPLOYMENT.md) for step-by-step instruct
 - [`docs/SECURITY_AND_BACKUP.md`](docs/SECURITY_AND_BACKUP.md) — Security controls, production checklist, and MongoDB backup/restore runbook
 - [`docs/PROCTORING_LIMITATIONS.md`](docs/PROCTORING_LIMITATIONS.md) — Proctoring signal weights, privacy defaults, and honest limitations
 - [`docs/AWS_DEPLOYMENT.md`](docs/AWS_DEPLOYMENT.md) — CloudFormation + SSM + Caddy HTTPS deployment guide
+- [`docs/FREE_STUDENT_DEPLOYMENT.md`](docs/FREE_STUDENT_DEPLOYMENT.md) — Free Vercel + Render/Hugging Face Docker + MongoDB Atlas M0 student deployment guide

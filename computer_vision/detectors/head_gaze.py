@@ -43,24 +43,44 @@ class HeadAndGazeEstimator:
         self.pitch_threshold_deg = pitch_threshold_deg
         self._tls = threading.local()
         self._lock = threading.Lock()
+        self._mp_unavailable = not hasattr(mp, "solutions")
 
     def _get_face_mesh(self):
+        if self._mp_unavailable:
+            return None
         fm = getattr(self._tls, "face_mesh", None)
         if fm is None:
             with self._lock:
-                fm = mp.solutions.face_mesh.FaceMesh(
-                    static_image_mode=True,
-                    max_num_faces=3,
-                    refine_landmarks=True,
-                    min_detection_confidence=0.5,
-                )
+                try:
+                    fm = mp.solutions.face_mesh.FaceMesh(
+                        static_image_mode=True,
+                        max_num_faces=3,
+                        refine_landmarks=True,
+                        min_detection_confidence=0.5,
+                    )
+                except Exception:
+                    self._mp_unavailable = True
+                    return None
             self._tls.face_mesh = fm
         return fm
 
     def estimate(self, bgr_frame: np.ndarray) -> HeadAndGazeOutput:
+        fm = self._get_face_mesh()
+        if fm is None:
+            return HeadAndGazeOutput(
+                head_pose="unknown",
+                yaw_deg=None,
+                pitch_deg=None,
+                gaze_status="unknown",
+                landmark_faces=0,
+            )
         h, w = bgr_frame.shape[:2]
         rgb = cv2.cvtColor(bgr_frame, cv2.COLOR_BGR2RGB)
-        res = self._get_face_mesh().process(rgb)
+        try:
+            res = fm.process(rgb)
+        except Exception:
+            self._mp_unavailable = True
+            res = None
 
         if not res or not res.multi_face_landmarks:
             return HeadAndGazeOutput(

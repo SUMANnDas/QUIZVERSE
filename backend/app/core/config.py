@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:5173"
     FRONTEND_ORIGIN: str = ""
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGIN_REGEX: str = ""
 
     # MongoDB
     MONGODB_URI: str = "mongodb://127.0.0.1:27017"

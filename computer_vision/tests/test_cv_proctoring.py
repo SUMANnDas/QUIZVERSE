@@ -179,3 +179,18 @@ async def test_covered_blurred_finger_camera_and_service_key_guard(monkeypatch) 
             json={"session_id": "s2", "frame_base64": b64, "consent_granted": True},
         )
         assert auth.status_code == 200
+
+
+def test_mediapipe_missing_solutions_graceful_haar_fallback(monkeypatch) -> None:
+    import computer_vision.detectors.face_detector as fd_mod
+    import computer_vision.detectors.head_gaze as hg_mod
+
+    monkeypatch.delattr(fd_mod.mp, "solutions", raising=False)
+    monkeypatch.delattr(hg_mod.mp, "solutions", raising=False)
+
+    pipeline = ProctoringFramePipeline()
+    frame = _make_textured_frame(seed=88)
+    result = pipeline.analyze_bgr_frame("sess_no_mp_sol", frame, track_temporal=False)
+    assert result.camera_ok is True
+    assert result.head_pose == "unknown"
+    assert result.faces_detected >= 0
